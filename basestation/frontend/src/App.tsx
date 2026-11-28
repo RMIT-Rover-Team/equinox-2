@@ -30,21 +30,21 @@ const views: Record<Page, ReactNode> = {
 type Theme = 'Dark' | 'Light';
 
 function App() {
-    const [baseUrl, setBaseUrl] = useState<string>('ws://127.0.0.1:8000')
+  const [baseUrl, setBaseUrl] = useState<string>('ws://127.0.0.1:8000')
 	const [page, setPage] = useState<Page>('Drive');
 	const themeContext = createContext<Theme>('Dark');
 	return (
-      <SocketProvider baseUrl={baseUrl} >
-		<CameraRoom>
-          <Layout
+    <SocketProvider baseUrl={baseUrl} >
+  		<CameraRoom>
+        <Layout
       		page={page}
       		onPageChange={setPage}
       		infoBoxes={infoBoxes}
-          >
-            {views[page]}
-          </Layout>
-		</CameraRoom>
-      </SocketProvider>
+        >
+          {views[page]}
+        </Layout>
+  		</CameraRoom>
+    </SocketProvider>
 	);
 }
 

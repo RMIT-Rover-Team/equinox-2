@@ -1,30 +1,23 @@
-import { useState, useEffect } from 'react'
+import { type ReceiveIMU } from '../../socket/data/imu';
 import styles from './IMU.module.scss'
 
-import { useTopic } from '../../socket/useTopic';
-import { type ReceiveIMU } from '../../socket/data/imu';
-
-function IMU() {
-  const [roll, setRoll] = useState<number>(0);
-  const [pitch, setPitch] = useState<number>(0);
-  const [yaw, setYaw] = useState<number>(0);
-
-  const imu = useTopic<ReceiveIMU>('IMU');
-  useEffect(() => {
-  	const start = performance.now();
-  	const id = setInterval(() => {
-      const t = (performance.now() - start) / 1000;
-  		setRoll(70 * Math.sin(t));
-      setPitch(80 * Math.sin(t * 0.7));
-      setYaw(180 * Math.sin(t))
-  	}, 30);
-  	return () => clearInterval(id);
-  }, []);
+function IMU({ imu }: { imu: ReceiveIMU | undefined }) {
+  const { pitch = 0, roll = 0, yaw = 0, speed = 0 } = imu ?? {};
+  // useEffect(() => {
+  // 	const start = performance.now();
+  // 	const id = setInterval(() => {
+  //     const t = (performance.now() - start) / 1000;
+  // 		setRoll(70 * Math.sin(t));
+  //     setPitch(80 * Math.sin(t * 0.7));
+  //     setYaw(180 * Math.sin(t))
+  // 	}, 30);
+  // 	return () => clearInterval(id);
+  // }, []);
 
   return (
     <div id="IMU">
       {/*placeholder IMU data*/}
-      <h1>{imu ? `${imu.pitch.toFixed(1)}°` : '--'}</h1>
+      <h1>{imu ? `${imu.speed.toFixed(1)}°` : '--'}</h1>
       {/*move the shitty div styles later i just couldn't be bothered in the moment */}
       <img className={styles.compass} src="troll_face.png" width='100px' style={{'--yaw': `${yaw}deg`} as React.CSSProperties} />
       <div style={{ 'overflow': 'hidden', 'width': '80px', 'height': '80' }}>
