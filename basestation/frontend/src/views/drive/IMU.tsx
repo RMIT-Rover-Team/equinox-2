@@ -1,37 +1,63 @@
+import { useState, useEffect } from 'react';
+import styles from './IMU.module.scss';
+import { ArtificialHorizon } from '../../components/artificialHorizon/artificialHorizon';
+
+import { useTopic } from '../../socket/useTopic';
 import { type ReceiveIMU } from '../../socket/data/imu';
-import styles from './IMU.module.scss'
 
-function IMU({ imu }: { imu: ReceiveIMU | undefined }) {
-  const { pitch = 0, roll = 0, yaw = 0, speed = 0 } = imu ?? {};
-  // useEffect(() => {
-  // 	const start = performance.now();
-  // 	const id = setInterval(() => {
-  //     const t = (performance.now() - start) / 1000;
-  // 		setRoll(70 * Math.sin(t));
-  //     setPitch(80 * Math.sin(t * 0.7));
-  //     setYaw(180 * Math.sin(t))
-  // 	}, 30);
-  // 	return () => clearInterval(id);
-  // }, []);
+function IMU() {
+  const [roll, setRoll] = useState<number>(0);
+  const [pitch, setPitch] = useState<number>(0);
+  const [yaw, setYaw] = useState<number>(0);
 
+  const imu = useTopic<ReceiveIMU>('IMU');
+  useEffect(() => {
+    const start = performance.now();
+    const id = setInterval(() => {
+      const t = (performance.now() - start) / 1000;
+      setRoll(70 * Math.sin(t));
+      setPitch(80 * Math.sin(t * 0.7));
+      setYaw(180 * Math.sin(t));
+    }, 30);
+    return () => clearInterval(id);
+  }, []);
+
+  return <Horizon roll={roll} pitch={pitch} yaw={yaw} />;
+}
+
+type HorizonProps = {
+  roll: number;
+  pitch: number;
+  yaw: number;
+};
+
+export function Horizon({ roll, pitch, yaw }: HorizonProps) {
   return (
-    <div id="IMU">
-      {/*placeholder IMU data*/}
-      <h1>{imu ? `${imu.speed.toFixed(1)}°` : '--'}</h1>
-      {/*move the shitty div styles later i just couldn't be bothered in the moment */}
-      <img className={styles.compass} src="troll_face.png" width='100px' style={{'--yaw': `${yaw}deg`} as React.CSSProperties} />
-      <div style={{ 'overflow': 'hidden', 'width': '80px', 'height': '80' }}>
-        <img src="troll_face.png"
-          className={styles.horizon}
-          style={
-            {
-              '--roll': `${roll}deg`,
-              '--pitch': pitch
-            } as React.CSSProperties}
-            width='100px' />
+    <div id='IMU' className={styles.module}>
+      <div className={styles.horizon}>
+        <h2 className={styles.horizon__title}>Horizon</h2>
+        <section className={styles.horizon__container}>
+          <div className={styles.horizon__instrument}>
+            <ArtificialHorizon pitch={pitch} roll={roll} size={320} />
+          </div>
+          <section className={styles.horizon__metrics}>
+            <div className={styles.horizon__metric}>
+              <h3>Pitch</h3>
+              <p>{pitch > 0 ? '+' : ''}{pitch.toFixed(1)}°</p>
+            </div>
+            <div className={styles.horizon__metric}>
+              <h3>Roll</h3>
+              <p>{roll > 0 ? '+' : ''}{roll.toFixed(1)}°</p>
+            </div>
+            <div className={`${styles.horizon__metric} ${styles.horizon__yaw}`}>
+              <h3>Yaw</h3>
+              <p>{yaw.toFixed(1)}°</p>
+            </div>
+          </section>
+        </section>
       </div>
     </div>
   );
 }
 
-export default IMU
+export default IMU;
