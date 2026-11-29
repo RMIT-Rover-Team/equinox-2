@@ -1,6 +1,7 @@
 import asyncio
 import os
 from contextlib import asynccontextmanager, suppress
+from pathlib import Path
 from uuid import uuid4
 
 from fastapi import FastAPI
@@ -12,8 +13,20 @@ room_name = "rover"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    livekit_config = Path(__file__).resolve().parents[3] / "livekit.yaml"
+    if not livekit_config.is_file():
+        raise RuntimeError(
+            f"LiveKit config not found at {livekit_config}. "
+            "Run scripts/install-basestation.sh first."
+        )
+
     livekit = await asyncio.create_subprocess_exec(
-        "livekit-server", "--dev", "--bind", "0.0.0.0", start_new_session=True
+        "livekit-server",
+        "--config",
+        str(livekit_config),
+        "--bind",
+        "0.0.0.0",
+        start_new_session=True,
     )
     try:
         yield  # fastapi serves requests until shutdown starts.

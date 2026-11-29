@@ -6,6 +6,16 @@ repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 sudo apt-get update
 sudo apt-get install -y curl ca-certificates python3 python3-venv openssl
 
+if ! command -v livekit-server >/dev/null 2>&1; then
+  echo "==> Installing LiveKit Server"
+  curl -fsSL https://get.livekit.io | bash
+fi
+
+if ! command -v livekit-server >/dev/null 2>&1; then
+  echo "livekit-server was installed but is not available in PATH." >&2
+  exit 1
+fi
+
 if ! command -v uv >/dev/null 2>&1; then
   curl -LsSf https://astral.sh/uv/install.sh | sh
   export PATH="$HOME/.local/bin:$PATH"
@@ -50,6 +60,20 @@ EOF
   chmod 600 "$livekit_env" "$livekit_config"
 else
   echo "Using existing LiveKit credentials: $livekit_env"
+  source "$livekit_env"
+fi
+
+if [[ ! -f "$livekit_config" ]]; then
+  cat > "$livekit_config" <<EOF
+port: 7880
+rtc:
+  tcp_port: 7881
+  port_range_start: 50000
+  port_range_end: 50100
+keys:
+  $LIVEKIT_API_KEY: $LIVEKIT_API_SECRET
+EOF
+  chmod 600 "$livekit_config"
 fi
 
 echo "Basestation development setup complete."
