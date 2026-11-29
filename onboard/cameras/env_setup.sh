@@ -1,23 +1,10 @@
-# export LIVEKIT_WS_URL='ws://127.0.0.1:7880'
+#!/usr/bin/env bash
+set -euo pipefail
 
-export LIVEKIT_WS_URL='ws://127.0.0.1:7880'  # for rover
-#
-export LIVEKIT_AUTH_TOKEN="$(lk token create --dev \
-  --url http://127.0.0.1:7880 \
-  --room rover --identity rover-camera --join \
-  --grant '{"canPublish":true,"canSubscribe":false,"canPublishData":false}' \
-  --valid-for 24h --token-only)"
+LIVEKIT_TOKEN_URL="${LIVEKIT_TOKEN_URL:-http://127.0.0.1:8000/token}"
 
-# export LIVEKIT_AUTH_TOKEN="$(
-#   lk token create \
-#     --api-key devkey \
-#     --api-secret secret \
-#     --identity rover-publisher \
-#     --join \
-#     --valid-for 24h \
-#     --room rover \
-#     --grant '{"canPublish":true,"canSubscribe":false}' \
-#     --token-only
-# )"
+livekit_info="$(curl -fsS -X POST "$LIVEKIT_TOKEN_URL")"
+export LIVEKIT_WS_URL="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["server_url"])' <<<"$livekit_info")"
+export LIVEKIT_AUTH_TOKEN="$(python3 -c 'import json,sys; print(json.load(sys.stdin)["participant_token"])' <<<"$livekit_info")"
 
 cargo run
