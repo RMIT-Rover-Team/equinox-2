@@ -1,9 +1,15 @@
+import { useEffect, useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import IMU, { Horizon } from "./IMU";
+import IMU from "./IMU";
+
+type HorizonArgs = {
+  roll: number;
+  pitch: number;
+  yaw: number;
+};
 
 const meta = {
   title: "Drive/Horizon",
-  component: Horizon,
   args: {
     roll: 0,
     pitch: 0,
@@ -28,14 +34,39 @@ const meta = {
       </div>
     ),
   ],
-} satisfies Meta<typeof Horizon>;
+  render: (args) => <IMU imu={{ ...args, speed: 0 }} />,
+} satisfies Meta<HorizonArgs>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Interactive: Story = {};
 
-export const Animated: Story = {
+export const NoData: Story = {
   render: () => <IMU />,
+  parameters: { controls: { disable: true } },
+};
+
+function AnimatedIMU() {
+  const [t, setT] = useState(0);
+  useEffect(() => {
+    const start = performance.now();
+    const id = setInterval(() => setT((performance.now() - start) / 1000), 30);
+    return () => clearInterval(id);
+  }, []);
+  return (
+    <IMU
+      imu={{
+        roll: 70 * Math.sin(t),
+        pitch: 80 * Math.sin(t * 0.7),
+        yaw: 180 * Math.sin(t),
+        speed: 0,
+      }}
+    />
+  );
+}
+
+export const Animated: Story = {
+  render: () => <AnimatedIMU />,
   parameters: { controls: { disable: true } },
 };

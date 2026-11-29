@@ -1,15 +1,14 @@
 import { useId } from "react";
+import styles from "./ArtificialHorizon.module.scss";
 
 type ArtificialHorizonProps = {
   pitch: number; // Degrees: positive = nose up
   roll: number; // Degrees: negative = visual tilt left, positive = visual tilt right
-  size?: number;
 };
 
 export function ArtificialHorizon({
   pitch,
   roll,
-  size = 200,
 }: ArtificialHorizonProps) {
   const clipId = useId();
 
@@ -22,8 +21,9 @@ export function ArtificialHorizon({
   return (
     <svg
       viewBox="-100 -100 200 200"
-      width={size}
-      height={size}
+      width="200"
+      height="200"
+      className={styles.horizon}
       role="img"
       aria-label={`Attitude: pitch ${pitch} degrees, roll ${roll} degrees`}
     >
@@ -34,11 +34,7 @@ export function ArtificialHorizon({
       </defs>
 
       {/* Outer instrument housing */}
-      <circle
-        r="98"
-        fill="#080d11"
-        stroke="#30404a"
-      />
+      <circle r="98" className={styles.horizon__housing} />
 
       {/* Circular window stays stationary */}
       <g clipPath={`url(#${clipId})`}>
@@ -52,14 +48,14 @@ export function ArtificialHorizon({
               y="-500"
               width="1000"
               height="500"
-              fill="#254654"
+              className={styles.horizon__sky}
             />
             <rect
               x="-500"
               y="0"
               width="1000"
               height="500"
-              fill="#413d33"
+              className={styles.horizon__ground}
             />
 
             {/* Horizon line */}
@@ -68,8 +64,7 @@ export function ArtificialHorizon({
               y1="0"
               x2="500"
               y2="0"
-              stroke="#e1e8e9"
-              strokeWidth="1"
+              className={styles.horizon__line}
             />
 
             {/* Pitch ladder */}
@@ -84,18 +79,14 @@ export function ArtificialHorizon({
                     y1={y}
                     x2={halfWidth}
                     y2={y}
-                    stroke="#e1e8e9"
-                    strokeWidth="1"
+                    className={styles.horizon__line}
                   />
 
                   <text
                     x={-halfWidth - 10}
                     y={y}
                     textAnchor="end"
-                    dominantBaseline="middle"
-                    fill="#e1e8e9"
-                    fontSize="8"
-                    fontFamily="monospace"
+                    className={styles.horizon__label}
                   >
                     {Math.abs(angle)}
                   </text>
@@ -103,10 +94,7 @@ export function ArtificialHorizon({
                   <text
                     x={halfWidth + 10}
                     y={y}
-                    dominantBaseline="middle"
-                    fill="#e1e8e9"
-                    fontSize="8"
-                    fontFamily="monospace"
+                    className={styles.horizon__label}
                   >
                     {Math.abs(angle)}
                   </text>
@@ -126,24 +114,20 @@ export function ArtificialHorizon({
           x2="0"
           y2="-75"
           transform={`rotate(${angle})`}
-          stroke="#dce5e8"
-          strokeWidth="1"
+          className={styles.horizon__line}
         />
       ))}
 
       {/* Fixed top pointer */}
       <path
         d="M 0 -82 L -5 -72 L 5 -72 Z"
-        fill="#c4f46b"
+        className={styles.horizon__pointer}
       />
 
       {/* Fixed rover reference marker */}
       <path
         d="M -40 0 H -22 V 17 M 40 0 H 22 V 17 M -5 0 H 5"
-        fill="none"
-        stroke="#c4f46b"
-        strokeWidth="2"
-        strokeLinecap="round"
+        className={styles.horizon__marker}
       />
     </svg>
   );
