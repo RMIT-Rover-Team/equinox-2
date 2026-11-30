@@ -219,6 +219,7 @@ dist-ssr
 
 # Python Stuff
 **.pyc
+*.pyc
 
 # Editor directories and files
 .vscode/*

@@ -20,12 +20,7 @@ def genaccept(REQUEST):
 
 
 #The Response header for Websocket
-RESP = """HTTP/1.1 101 Switching Protocols
-Upgrade: WebSocket
-Connection: Upgrade
-Sec-WebSocket-Accept: [ACCEPT]
-
-"""
+RESP = """HTTP/1.1 101 Switching Protocols\r\nUpgrade: WebSocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: [ACCEPT]\r\n\r\n"""
 
 #Takes the decoded request options and generates a response header
 def responseHeader(REQUEST):

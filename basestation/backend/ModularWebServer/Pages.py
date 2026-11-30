@@ -18,19 +18,19 @@ class Connection:
     
     #Me First
     def sendCode(self, Code):
-        self._Connection.sendstdat("HTTP/1.1 " + str(Code) + " \nServer: KPython V4\nVary: Accept-Encoding\n")
+        self._Connection.sendstdat("HTTP/1.1 " + str(Code) + " \r\nServer: KPython V4\r\nVary: Accept-Encoding\r\n")
 
     #Me Last
     def sendType(self,Mime):
-        self._Connection.sendstdat("Content-Type: " + Mime + "\n\n")
+        self._Connection.sendstdat("Content-Type: " + Mime + "\r\n")
 
     #Required for continual connections
     def sendLength(self,Length):
-        self._Connection.sendstdat("Content-Length: " + str(Length) + "\n")
+        self._Connection.sendstdat("Content-Length: " + str(Length) + "\r\n")
 
     #Custom Headers
     def sendHeader(self,Key,Value):
-        self._Connection.sendstdat("{}: {}\n".format(Key,Value))
+        self._Connection.sendstdat("{}: {}\r\n".format(Key,Value))
 
     #Create a cookie
     def setCookie(self,Key,Value,additionalOptions = []):
