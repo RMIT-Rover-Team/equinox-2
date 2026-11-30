@@ -1,6 +1,6 @@
 
-Name: ArmControlStatus@localhost
-
+Name: ArmControlStatus@$BASESTATION
+Priority: 4
 
 RequestFormat {
     # The current Control State

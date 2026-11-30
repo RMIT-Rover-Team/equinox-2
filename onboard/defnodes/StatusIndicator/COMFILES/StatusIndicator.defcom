@@ -1,5 +1,6 @@
 
-Name: StatusIndicator@localhost
+Name: StatusIndicator@$ROVER
+Priority: 7
 
 RequestFormat {
     R: char

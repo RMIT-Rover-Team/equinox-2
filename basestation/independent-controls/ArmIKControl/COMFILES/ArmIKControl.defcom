@@ -1,6 +1,6 @@
 
-Name: ArmIKControl@localhost
-
+Name: ArmIKControl@$BASESTATION
+Priority: 5
 
 RequestFormat {
     #The end effector position (X,Y,Z)

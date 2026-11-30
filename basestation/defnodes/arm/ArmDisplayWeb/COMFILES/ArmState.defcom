@@ -1,6 +1,6 @@
 
-Name: ArmPosState@localhost
-
+Name: ArmPosState@$BASESTATION
+Priority: 4
 
 RequestFormat {
     #Arm Joint positions in radians

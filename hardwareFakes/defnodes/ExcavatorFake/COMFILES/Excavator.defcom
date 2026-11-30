@@ -1,5 +1,6 @@
 
-Name: Excavator@localhost
+Name: Excavator@$BASESTATION
+Priority: 5
 
 RequestFormat {
     # Speeds between -1 and 1

@@ -1,6 +1,6 @@
 
-Name: ArmControl@localhost
-
+Name: ArmControl@$ROVER
+Priority: 5
 
 RequestFormat {
     #Arm Joint positions/velocities in radians / rad/sec

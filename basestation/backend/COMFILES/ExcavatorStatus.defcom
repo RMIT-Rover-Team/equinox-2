@@ -1,5 +1,6 @@
 
-Name: ExcavatorStatus@localhost
+Name: ExcavatorStatus@$BASESTATION
+Priority: 4
 
 RequestFormat {
     FramePosition: float
