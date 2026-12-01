@@ -42,7 +42,21 @@ Open http://localhost:5173. It must run on port 5173, because the backend only g
 
 ### 3. Camera feeds
 
-On the rover, `eq2-cameras` on the Pi sends the feeds. To test without the rover, send cameras plugged into device with `ffmpeg` and `lk`. The empty grid slots show "No signal" until a feed arrives.
+On the rover, `eq2-cameras` on the Pi sends the feeds. To test with connected USB cameras:
+On the Pi:
+
+```bash
+ffmpeg -f v4l2 -input_format mjpeg -video_size 640x480 -framerate 30 -i </dev/video0> -an -c:v h264_v4l2m2m -pix_fmt yuv420p
+-b:v 2M -g 60 -bf 0 -bsf:v dump_extra=freq=keyframe -listen 1 -f h264 tcp://0.0.0.0:16401
+```
+
+On the operator device:
+
+```bash
+lk room join --url ws://127.0.0.1:7880 --api-key devkey --api-secret secret --identity <cam-name> --publish h264://<pi-ip>:16401 rover
+```
+
+To test without the rover, send cameras plugged into device with `ffmpeg` and `lk`. The empty grid slots show "No signal" until a feed arrives.
 
 Find each camera's number:
 
