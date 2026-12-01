@@ -1,8 +1,21 @@
 #!/usr/bin/env python3
 
 
-"""
-Equinox 2 Monothread application V1.0
+__title__ = """
+Equinox 2 Monothread Backend
+Federated Rover Operation Gateway Runtime (F.R.O.G.R) V1.0
+
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠔⢠⣄⠀⠀⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⡠⠄⠂⠉⢀⣀⠀⠀⠉⡀
+⠀⠀⠀⠀⠀⠀⢀⠀⠤⠀⠒⠀⠉⠀⠀⠀⠀⠀⡻⠋⢱⠀⠀⠇
+⠀⠀⡀⢀⠔⠈⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠙⠒⠁⢀⠞⠀
+⢸⠁⠀⡎⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⢀⠄⠀⠀⢀⠴⠃⠀⠀
+⠈⠑⠦⠀⠀⠀⠀⠀⠤⢀⠀⠀⠀⠀⡠⠂⠀⢀⠖⠁⠀⠀⠀⠀
+⢀⠤⠒⠈⠉⠉⠀⠒⠂⠠⠌⠢⣀⣰⠀⠀⠀⡊⠀⢀⣀⡀⠀⠀
+⠣⡀⠀⢀⡀⠀⠀⠀⠀⠀⠀⢀⣸⠝⣤⡀⠀⠀⠉⠀⠈⣧⠒⣢
+⠀⠈⠒⠤⠬⣉⣀⠀⠀⠀⠉⢀⣙⠛⠾⡀⠉⠐⠒⠀⠐⠛⠂⠀
+⠀⠀⠀⠀⠀⠀⠀⠀⠉⠑⠢⢌⣀⠉⠐⠚⠀⠀⠀⠀⠀⠀⠀⠀
+
 
 Authors:
 - Kaelan Grainger (MegaKG)
@@ -16,17 +29,26 @@ import time
 # Local imports
 from AbstractProcess import AbstractProcess
 from Config import Processes
+import WSPageStub
+from ModularWebServer import ModularWebServer
 
 
 
-class mainApp:
+class main:
     def __init__(self) -> None:
         self.globalProcessDict = {}
         self.globalThreads = {}
         self.printLock = threading.Lock()
 
+        # First start the local webserver
+        self.globalProcessDict['webserver'] = WSPageStub.wsPageStub()
+        self.webserver = ModularWebServer.webServer('0.0.0.0',8080,CatchAll=self.globalProcessDict['webserver'])
+
+        self.webserverThread = threading.Thread(target=self.webserver.run, name="FROGR WebSocket Server")
+        self.webserverThread.start()
 
         for procName in Processes:
+            print("Starting Thread ",procName)
             procObjUnInitialised = Processes[procName][0]
 
             # MonkeyPatch
@@ -59,4 +81,6 @@ class mainApp:
 
 
 if __name__ == "__main__":
-    mainApp().run()
+    print('\033[0;32m',__title__,'\033[0m')
+    app = main()
+    app.run()

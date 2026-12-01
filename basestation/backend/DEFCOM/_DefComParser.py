@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from ._FlexibleMessageStructure import MessageStructure
 import socket
 import io
-
+import os
 
 
     
@@ -14,6 +14,7 @@ class ConnectionSpecification:
     ResolvedIP: str
     NumericPort: int
     Name: str
+    Priority: int
 
     #The Request / Multicast message (main payload for Multicast)
     #Format - dictionary of [key: value] like ["VariableName":"VariableType"]
@@ -80,6 +81,14 @@ def loadConfFile(filename: str) -> ConnectionSpecification:
 
     #Decode the IP and port
     RawPort, RawFQDN = LoadedData["Name"].split("@")
+
+    # If it is an environment variable, resolve it
+    if RawFQDN[0] == "$":
+        if RawFQDN[1:] in os.environ:
+            RawFQDN = os.environ[RawFQDN[1:]]
+        else:
+            RawFQDN = "localhost"
+    
     IP = resolveFQDN(RawFQDN)
 
     if RawPort.isdigit():
@@ -93,7 +102,13 @@ def loadConfFile(filename: str) -> ConnectionSpecification:
     #Do the same for the Response
     ResponseMessageFormat = MessageStructure(LoadedData["ResponseFormat"])
 
+    # Add the priority
+    if "Priority" in LoadedData:
+        Priority = int(LoadedData["Priority"])
+    else:
+        Priority = 0
+
     print("Connection {} Specified on {} port {} Req Size {} Resp Size {}".format(LoadedData["Name"],IP, PORT, RequestMessageFormat.totalSize, ResponseMessageFormat.totalSize))
-    return ConnectionSpecification(IP, PORT, RawPort, RequestMessageFormat, ResponseMessageFormat)
+    return ConnectionSpecification(IP, PORT, RawPort, Priority, RequestMessageFormat, ResponseMessageFormat)
 
     

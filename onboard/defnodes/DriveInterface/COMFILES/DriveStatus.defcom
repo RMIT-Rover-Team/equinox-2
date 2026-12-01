@@ -1,0 +1,23 @@
+
+Name: DriveStatus@$ROVER
+Priority: 4
+
+RequestFormat {
+    LeftSpeed: float
+    RightSpeed: float
+    LeftPosition: float
+    RightPosition: float
+
+    # The mode of the drive - 0 = Unlocked, 2 = Locked
+    DriveMode: char
+
+    # Flags for each 0/1
+    Enabled: char
+    SlipAlarm: char
+}
+
+
+# This is used for transactional communications in the same format as above
+ResponseFormat {
+
+}
