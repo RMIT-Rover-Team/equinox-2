@@ -15,3 +15,10 @@
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
 }
+
+// Rover view fills the space above the IMU
+.side {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-md);
+}
