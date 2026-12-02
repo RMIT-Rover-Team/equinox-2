@@ -8,7 +8,7 @@ import { type ReceiveDriveStatus } from '../../socket/data/drive';
 import styles from './Drive.module.scss';
 
 function Drive() {
-	const imu = useTopic<ReceiveIMU>('IMU');
+	const imu = useTopic<ReceiveIMU>('IMUStatus');
 	const drive = useTopic<ReceiveDriveStatus>('driveStatus');
 
 	return (

@@ -26,7 +26,7 @@ class IMUProcess(AbstractProcess):
 
 
         # Start the websocket stub for this process
-        self.globalProcessDict['webserver'].newHandler("/ws/imuStatus", self._wshandler)
+        self.globalProcessDict['webserver'].newHandler("/ws/IMUStatus", self._wshandler)
 
         # The exposed variables
         self.pitch = 0
@@ -54,9 +54,10 @@ class IMUProcess(AbstractProcess):
             try:
                 Connection.send(json.dumps(
                     {
-                        "Pitch":self.pitch,
-                        "Roll":self.roll,
-                        "Yaw":self.yaw
+                        "pitch":math.degrees(self.pitch),
+                        "roll":math.degrees(self.roll),
+                        "yaw":math.degrees(self.yaw),
+                        "speed":0
                     }
                 ))
             except Exception as E:
