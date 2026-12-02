@@ -70,7 +70,7 @@ class IMUProcess(AbstractProcess):
                     }
                 ))
             except Exception as E:
-                print("Drive WS Handler Error",E)
+                print("IMU WS Handler Error",E)
                 break
         Connection.close()
 
