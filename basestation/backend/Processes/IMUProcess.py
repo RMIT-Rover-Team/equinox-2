@@ -17,6 +17,16 @@ Authors:
 
 """
 
+class FIRFilter:
+    def __init__(self, length=3):
+        self.values = [0] * length
+
+    def update(self, value):
+        self.values.pop(0)
+        self.values.append(value)
+
+    def getAverage(self):
+        return sum(self.values) / len(self.values)
 
 
 class IMUProcess(AbstractProcess):
@@ -28,9 +38,9 @@ class IMUProcess(AbstractProcess):
         self.globalProcessDict['webserver'].newHandler("/ws/IMUStatus", self._wshandler)
 
         # The exposed variables
-        self.pitch = 0
-        self.roll = 0
-        self.yaw = 0
+        self.pitch = FIRFilter(10)
+        self.roll = FIRFilter(10)
+        self.yaw = FIRFilter(10)
 
         # Websocket Handler Signalling to ensure that all clients get alerted when message arrives
         self.waitCondition = threading.Condition()
@@ -53,9 +63,9 @@ class IMUProcess(AbstractProcess):
             try:
                 Connection.send(json.dumps(
                     {
-                        "pitch":math.degrees(self.pitch),
-                        "roll":math.degrees(self.roll),
-                        "yaw":math.degrees(self.yaw),
+                        "pitch":math.degrees(self.pitch.getAverage()),
+                        "roll":math.degrees(self.roll.getAverage()),
+                        "yaw":math.degrees(self.yaw.getAverage()),
                         "speed":0
                     }
                 ))
@@ -80,8 +90,8 @@ class IMUProcess(AbstractProcess):
             y /= norm
             z /= norm
 
-            self.roll = -1*math.atan2(y, z)
-            self.pitch = -1*math.atan2(-x, math.sqrt(y**2 + z**2))
+            self.roll.update(-1*math.atan2(y, z))
+            self.pitch.update(-1*math.atan2(-x, math.sqrt(y**2 + z**2)))
 
 
 
@@ -96,7 +106,7 @@ class IMUProcess(AbstractProcess):
             leftDist = (leftDeg / 360) * 2 * math.pi * Config.WHEEL_RADIUS_M
             rightDist = (rightDeg / 360) * 2 * math.pi * Config.WHEEL_RADIUS_M
 
-            self.yaw = (rightDist - leftDist) / Config.WHEEL_TRACK_WIDTH_M
+            self.yaw.update((rightDist - leftDist) / Config.WHEEL_TRACK_WIDTH_M)
 
             # Update the condition and let connected devices know
             with self.waitCondition:
