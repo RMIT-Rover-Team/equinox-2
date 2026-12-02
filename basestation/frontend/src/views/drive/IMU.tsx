@@ -18,7 +18,11 @@ function IMU({ imu }: IMUProps) {
         <h2 className={styles.horizon__title}>Horizon</h2>
         <section className={styles.horizon__container}>
           <div className={styles.horizon__instrument}>
-            <ArtificialHorizon pitch={imu?.pitch ?? 0} roll={imu?.roll ?? 0} />
+            <ArtificialHorizon
+              pitch={imu?.pitch ?? 0}
+              roll={imu?.roll ?? 0}
+              yaw={imu?.yaw}
+            />
           </div>
           <section className={styles.horizon__metrics}>
             <div className={styles.horizon__metric}>
@@ -30,7 +34,7 @@ function IMU({ imu }: IMUProps) {
               <p>{formatAngle(imu?.roll)}</p>
             </div>
             <div className={`${styles.horizon__metric} ${styles.horizon__yaw}`}>
-              <h3>Yaw</h3>
+              <h3>Heading (Yaw)</h3>
               <p>{formatAngle(imu?.yaw, false)}</p>
             </div>
           </section>
