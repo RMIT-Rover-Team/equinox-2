@@ -56,15 +56,12 @@ class statusProcess:
 
     def run(self):
         while True:
-            # Get Ping Inbound
-            message = self.channel.subscribe()
-            timestamp = message.getFloat('Timestamp')
+           
 
             # Prepare an outbound packet
             outgoing = self.outbound.getNewMessageObject()
 
-            # Set the timestamp
-            outgoing.setFloat('Timestamp', timestamp)
+           
 
             # Set the hostname
             outgoing.setString('Hostname', os.uname()[1][:16])
@@ -77,6 +74,13 @@ class statusProcess:
 
             # Set the temperature
             outgoing.setFloat('Temperature', self._getTemp())
+
+             # Get Ping Inbound
+            message = self.channel.subscribe()
+            timestamp = message.getFloat('Timestamp')
+
+             # Set the timestamp
+            outgoing.setFloat('Timestamp', timestamp)
 
             # Send
             self.outbound.publish(outgoing)
