@@ -15,3 +15,9 @@
 	border: 1px solid var(--color-border);
 	border-radius: var(--radius);
 }
+
+// Excavator view fills the panel
+.side {
+	display: flex;
+	flex-direction: column;
+}

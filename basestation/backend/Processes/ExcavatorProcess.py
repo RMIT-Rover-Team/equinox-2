@@ -57,7 +57,7 @@ class ExcavatorProcess(AbstractProcess):
             # Wait for the condition
             with self.waitCondition:
                 self.waitCondition.wait_for(lambda: self.latestID > lastSeenID) # Threads wait here until the main thread tells us to
-                self.latestID = lastSeenID
+                lastSeenID = self.latestID
 
             # Send a message
             try:
