@@ -6,6 +6,7 @@ import WSPageStub
 import json
 import threading
 from Processes.common import togglerButton
+import Config
 
 """
 Equinox 2 Monothread application V1.0
@@ -14,7 +15,6 @@ Authors:
 - Kaelan Grainger (MegaKG)
 
 """
-
 
 
 

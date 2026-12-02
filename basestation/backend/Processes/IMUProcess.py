@@ -7,6 +7,7 @@ import json
 import threading
 from Processes.common import togglerButton
 import math
+import Config
 
 """
 Equinox 2 Monothread application V1.0
@@ -16,8 +17,6 @@ Authors:
 
 """
 
-WHEEL_RADIUS_M = 0.300/2
-WHEEL_TRACK_WIDTH_M = 0.730
 
 
 class IMUProcess(AbstractProcess):
@@ -65,17 +64,39 @@ class IMUProcess(AbstractProcess):
                 break
         Connection.close()
 
+    def _imuListener(self):
+        channel = ChannelLossyCast.LossyCastSubscriber("COMFILES/IMU.defcom")
+        while True:
+            message = channel.subscribe()
+
+            # Extract the gravity vector from accelerometer
+            x = message.getFloat("AccelX")
+            y = message.getFloat("AccelY")
+            z = message.getFloat("AccelZ")
+
+            # Normalise
+            norm = math.sqrt(x**2 + y**2 + z**2)
+            x /= norm
+            y /= norm
+            z /= norm
+
+            self.roll = -1*math.atan2(y, z)
+            self.pitch = -1*math.atan2(-x, math.sqrt(y**2 + z**2))
+
+
 
     def run(self) -> None:
+        t = threading.Thread(target=self._imuListener)
+        t.start()
         while True:
             # Get the Left and Right pos from the Drive Process
             leftDeg = self.globalProcessDict['Drive'].leftPosition
             rightDeg = self.globalProcessDict['Drive'].rightPosition
 
-            leftDist = (leftDeg / 360) * 2 * math.pi * WHEEL_RADIUS_M
-            rightDist = (rightDeg / 360) * 2 * math.pi * WHEEL_RADIUS_M
+            leftDist = (leftDeg / 360) * 2 * math.pi * Config.WHEEL_RADIUS_M
+            rightDist = (rightDeg / 360) * 2 * math.pi * Config.WHEEL_RADIUS_M
 
-            self.yaw = (rightDist - leftDist) / WHEEL_TRACK_WIDTH_M
+            self.yaw = (rightDist - leftDist) / Config.WHEEL_TRACK_WIDTH_M
 
             # Update the condition and let connected devices know
             with self.waitCondition:

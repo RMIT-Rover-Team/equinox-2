@@ -16,3 +16,6 @@ Processes = {
     "IMU": (IMUProcess.IMUProcess, {}),
     "Excavator": (ExcavatorProcess.ExcavatorProcess, {})
 }
+
+WHEEL_RADIUS_M = 0.300/2
+WHEEL_TRACK_WIDTH_M = 0.730
