@@ -22,7 +22,11 @@ const meta = {
       control: { type: "range", min: -180, max: 180, step: 0.1 },
     },
     pitch: { control: { type: "range", min: -90, max: 90, step: 0.1 } },
-    yaw: { control: { type: "range", min: -180, max: 180, step: 0.1 } },
+    yaw: {
+      description:
+        "Heading in degrees relative to zero: negative moves the arrow left; positive moves it right, independently of pitch and roll.",
+      control: { type: "range", min: -180, max: 180, step: 0.1 },
+    },
   },
   parameters: {
     layout: "centered",
@@ -41,6 +45,18 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 export const Interactive: Story = {};
+
+export const HeadingLeft: Story = {
+  args: { yaw: -90 },
+};
+
+export const HeadingRight: Story = {
+  args: { yaw: 90 },
+};
+
+export const HeadingWithTilt: Story = {
+  args: { yaw: -45, pitch: 20, roll: 30 },
+};
 
 export const NoData: Story = {
   render: () => <IMU />,

@@ -4,11 +4,13 @@ import styles from "./ArtificialHorizon.module.scss";
 type ArtificialHorizonProps = {
   pitch: number; // Degrees: positive = nose up
   roll: number; // Degrees: negative = visual tilt left, positive = visual tilt right
+  yaw?: number; // Degrees relative to zero heading: negative = left, positive = right
 };
 
 export function ArtificialHorizon({
   pitch,
   roll,
+  yaw,
 }: ArtificialHorizonProps) {
   const clipId = useId();
 
@@ -25,7 +27,7 @@ export function ArtificialHorizon({
       height="200"
       className={styles.horizon}
       role="img"
-      aria-label={`Attitude: pitch ${pitch} degrees, roll ${roll} degrees`}
+      aria-label={`Attitude: pitch ${pitch} degrees, roll ${roll} degrees, heading ${yaw === undefined ? 'unavailable' : `${yaw} degrees`}`}
     >
       <defs>
         <clipPath id={clipId}>
@@ -118,11 +120,15 @@ export function ArtificialHorizon({
         />
       ))}
 
-      {/* Fixed top pointer */}
-      <path
-        d="M 0 -82 L -5 -72 L 5 -72 Z"
-        className={styles.horizon__pointer}
-      />
+      {/* Heading is independent of pitch and roll. SVG rotation moves
+          negative yaw left and positive yaw right from the top reference. */}
+      {yaw !== undefined && (
+        <path
+          d="M 0 -88 L -6 -76 L 6 -76 Z"
+          transform={`rotate(${yaw})`}
+          className={styles.horizon__pointer}
+        />
+      )}
 
       {/* Fixed rover reference marker */}
       <path
