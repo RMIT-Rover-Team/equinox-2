@@ -27,11 +27,15 @@ function IMU({ imu }: IMUProps) {
           <section className={styles.horizon__metrics}>
             <div className={styles.horizon__metric}>
               <h3>Pitch</h3>
-              <p>{formatAngle(imu?.pitch)}</p>
+              <p className={Math.abs(imu?.pitch ?? 0) >= 20 ? styles.horizon__warning : undefined}>
+                {formatAngle(imu?.pitch)}
+              </p>
             </div>
             <div className={styles.horizon__metric}>
               <h3>Roll</h3>
-              <p>{formatAngle(imu?.roll)}</p>
+              <p className={Math.abs(imu?.roll ?? 0) >= 20 ? styles.horizon__warning : undefined}>
+                {formatAngle(imu?.roll)}
+              </p>
             </div>
             <div className={`${styles.horizon__metric} ${styles.horizon__yaw}`}>
               <h3>Heading (Yaw)</h3>
