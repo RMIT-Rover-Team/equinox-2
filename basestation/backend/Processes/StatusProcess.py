@@ -40,7 +40,9 @@ class StatusProcess(AbstractProcess):
             # Check the status of the rover
             if (self.globalProcessDict["Drive"].Enabled):
                 if (self.globalProcessDict["Drive"].leftSpeed != 0) or (self.globalProcessDict["Drive"].rightSpeed != 0):
-                    COLOUR = ColourConfig["Motion"]
+                    COLOUR = ColourConfig["MOTION"]
+                else:
+                    COLOUR = ColourConfig["SAFE"]
             else:
                 COLOUR = ColourConfig["LOCKED"]
 

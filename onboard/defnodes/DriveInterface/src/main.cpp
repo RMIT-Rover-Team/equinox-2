@@ -96,7 +96,12 @@ class DriveNode {
                 this->handler->setMode((TorqueDriveMode)lastDriveMode);
 
                 // Set the Speed
-                this->handler->setSpeed(msg.getFloat("LeftSpeed"), msg.getFloat("RightSpeed"));
+                if (lastEnable){
+                    this->handler->setSpeed(msg.getFloat("LeftSpeed"), msg.getFloat("RightSpeed"));
+                }
+                else {
+                    this->handler->setSpeed(0,0);
+                }
 
             }
         }
