@@ -14,7 +14,7 @@ class statusLampHandler:
         # Init a DEFCOM Channel
         self.channel = ChannelLossyCast.LossyCastSubscriber("COMFILES/StatusIndicator.defcom")
         
-        self.pixels = dotstar.DotStar(board.D4, board.D22, 10, brightness=0.2, auto_write=True)
+        self.pixels = dotstar.DotStar(board.D4, board.D22, 50, brightness=0.8, auto_write=True)
         self.pixels.fill((255, 255, 255)) # SAFE
 
     def run(self):
