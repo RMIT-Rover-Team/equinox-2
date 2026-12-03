@@ -17,10 +17,17 @@ function Cameras({ cameras }: CamerasProps) {
 	// order[0] is the large panel, order[1..3] are the small ones
 	const [order, setOrder] = useState(cameras);
 
+	// Quarter turns clockwise per camera; follows the camera when it moves slot
+	const [rotations, setRotations] = useState<Record<string, number>>({});
+
 	function makeMain(slot: number) {
 		const next = [...order];
 		[next[0], next[slot]] = [next[slot], next[0]];
 		setOrder(next);
+	}
+
+	function rotate(name: string) {
+		setRotations((prev) => ({ ...prev, [name]: ((prev[name] ?? 0) + 1) % 4 }));
 	}
 
 	return (
@@ -29,9 +36,10 @@ function Cameras({ cameras }: CamerasProps) {
 			{cameras.map((name) => {
 				const track = tracks.find((t) => t.participant.identity === name);
 				const slot = order.indexOf(name);
+				const turns = rotations[name] ?? 0;
 
 				return (
-					<button
+					<div
 						key={name}
 						className={styles.feed}
 						style={
@@ -39,14 +47,33 @@ function Cameras({ cameras }: CamerasProps) {
 								? { gridRow: 1, gridColumn: '1 / -1' }
 								: { gridRow: 2, gridColumn: slot }
 						}
-						disabled={slot === 0}
-						onClick={() => makeMain(slot)}
 					>
-						{track && <VideoTrack trackRef={track} />}
+						{track && (
+							<VideoTrack
+								trackRef={track}
+								className={turns % 2 ? styles.sideways : undefined}
+								style={{ rotate: `${turns * 90}deg` }}
+							/>
+						)}
+						{/* Covers the slot so clicking a small feed makes it the main one */}
+						<button
+							className={styles.select}
+							disabled={slot === 0}
+							onClick={() => makeMain(slot)}
+							aria-label={`Show ${name} in the main view`}
+						/>
 						<span className={styles.label}>
 							{track ? name : `${name} (no signal)`}
 						</span>
-					</button>
+						<button
+							className={styles.rotate}
+							onClick={() => rotate(name)}
+							aria-label={`Rotate ${name}`}
+							title="Rotate 90°"
+						>
+							↻
+						</button>
+					</div>
 				);
 			})}
 		</div>
