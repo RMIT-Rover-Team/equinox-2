@@ -76,9 +76,9 @@ class ExcavatorFake:
 
             # Get the SetSpeeds
             else:
-                self.excavator_bucket.set_velocity(msg.getFloat('BucketSpeed'))
-                self.excavator_tilt.set_velocity(msg.getFloat('FrameSpeed'))
-                self.excavator_teeth.set_velocity(msg.getFloat('TeethSpeed'))
+                self.excavator_bucket.set_velocity(msg.getInt('BoomVelocity') * 0.01)
+                self.excavator_tilt.set_velocity(msg.getInt('RockBucketVelocity') * 0.01)
+                self.excavator_teeth.set_velocity(msg.getInt('SandBucketVelocity') * 0.01)
                 self.excavator_magnet = msg.getChar('Magnet')[0]
 
 

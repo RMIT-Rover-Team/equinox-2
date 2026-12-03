@@ -28,6 +28,7 @@ class GenericNetWrapper {
         ConnInfo report();
 
         void setPriority(int priority);
+        void setTimeout(int ms);
 
     protected:
         ConnInfo info;
