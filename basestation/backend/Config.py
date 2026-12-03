@@ -7,6 +7,7 @@ from Processes import DriveProcess
 from Processes import ExcavatorProcess
 from Processes import IMUProcess
 from Processes import HealthProcess
+from Processes import StatusProcess
 
 # Enter the objects that will be launched
 # Format is: "ProcessName": [ ProcessObject, ArgsDict ]
@@ -16,7 +17,8 @@ Processes = {
     "Drive": (DriveProcess.DriveProcess, {"maxDriveSpeed": 100}),
     "IMU": (IMUProcess.IMUProcess, {}),
     "Excavator": (ExcavatorProcess.ExcavatorProcess, {}),
-    "Health": (HealthProcess.HealthProcess, {})
+    "Health": (HealthProcess.HealthProcess, {}),
+    "Status": (StatusProcess.StatusProcess, {})
 }
 
 WHEEL_RADIUS_M = 0.300/2
