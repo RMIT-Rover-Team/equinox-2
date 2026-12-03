@@ -92,11 +92,20 @@ Set Motor Speed, TxInt16
 Toggle Electromagnet State, TxInt8
 | Offset | Byte 1 | Byte 2 |
 | ------ | ------ | ------ |
-| 0x00   | Toggle Electromagnet State (0 or 1) (Int8)[0] | - |
+| 0x00   | Motor Speed (Int16)[0] | Motor Speed (Int16)[1] |
 | 0x02   | - | - |
 | 0x04   | - | - |
 | 0x06   | - | - |
 
+#### Encoder Feedback
+##### Message Payload
+Send Encoder Data, BrFloat
+| Offset | Byte 1 | Byte 2 |
+| ------ | ------ | ------ |
+| 0x00   | Device's Encoder Feedback (Float)[0] | Device's Encoder Feedback (Float)[1] |
+| 0x02   | Device's Encoder Feedback (Float)[2] | Device's Encoder Feedback (Float)[3] |
+| 0x04   | - | - |
+| 0x06   | - | - |
 ### Gimbal
 
 Group ID: 0x0 (Onboard)
