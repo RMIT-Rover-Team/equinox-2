@@ -109,7 +109,7 @@ class ExcavatorProcess(AbstractProcess):
 
         while True:
             # Get Message
-            msg = self.controllerChannel.subscribe()
+            msg = self.controllerChannel.subscribe(0)
             # Start Outgoing Message
             outgoing = self.excavatorChannel.getNewMessageObject()
 
