@@ -42,52 +42,100 @@ Open http://localhost:5173. It must run on port 5173, because the backend only g
 
 ### 3. Camera feeds
 
-On the rover, `eq2-cameras` on the Pi sends the feeds. To test with connected USB cameras:
-On the Pi:
+Each camera joins the LiveKit room `rover` under its own **identity**. A grid slot shows the feed whose identity matches its name, and shows "No signal" until one arrives. The names are set in each page's `<Cameras cameras={[...]} />`:
 
-```bash
-ffmpeg -f v4l2 -input_format mjpeg -video_size 640x480 -framerate 30 -i </dev/video0> -an -c:v h264_v4l2m2m -pix_fmt yuv420p
--b:v 2M -g 60 -bf 0 -bsf:v dump_extra=freq=keyframe -listen 1 -f h264 tcp://0.0.0.0:16401
-```
+| Page      | Slot names                                                           |
+| --------- | -------------------------------------------------------------------- |
+| Drive     | `drive-front`, `drive-rear`, `drive-left`, `drive-right`             |
+| Excavator | `excavator-bucket`, `drive-front`, `excavator-left`, `excavator-right` |
 
-On the operator device:
+Every camera below needs two commands: `ffmpeg` to capture and encode it, then `lk` to publish it into the room. Start `ffmpeg` first, because it waits for `lk` to connect. Give each camera its own port (`16401`, `16402`, ...) and its own slot name.
 
-```bash
-lk room join --url ws://127.0.0.1:7880 --api-key devkey --api-secret secret --identity <cam-name> --publish h264://<pi-ip>:16401 rover
-```
+#### Cameras on the Pi
 
-To test without the rover, send cameras plugged into device with `ffmpeg` and `lk`. The empty grid slots show "No signal" until a feed arrives.
+The Pi only runs `ffmpeg`. `lk`, LiveKit and the tokens all stay on the basestation.
 
-Find each camera's number:
+What the Pi needs:
 
-```bash
-ffmpeg -hide_banner -f avfoundation -list_devices true -i ""
-```
+- USB cameras that output MJPEG
+- `ffmpeg` and `v4l-utils`: `sudo apt install ffmpeg v4l-utils`
+- A network connection to the basestation (Ethernet if possible). Get the Pi's IP with `hostname -I`.
 
-Each camera needs two tabs. Start `ffmpeg` first, because it waits for `lk` to connect. For camera `1`:
+1. Find the cameras. Each USB camera usually lists two `/dev/video` devices; use the first one of each (often `/dev/video0`, `/dev/video2`, `/dev/video4`, `/dev/video6`).
 
-```bash
-ffmpeg -f avfoundation -framerate 25 -video_size 640x480 -i "1" \
-  -c:v libx264 -preset ultrafast -tune zerolatency -x264-params sliced-threads=0 \
-  -profile:v baseline -pix_fmt yuv420p -bf 0 -g 50 -b:v 2M \
-  -bsf:v h264_mp4toannexb -listen 1 -f h264 tcp://127.0.0.1:16401
-```
+   ```bash
+   v4l2-ctl --list-devices
+   ```
+
+   To see the sizes and frame rates a camera supports:
+
+   ```bash
+   v4l2-ctl -d /dev/video0 --list-formats-ext
+   ```
+
+2. On the Pi, start `ffmpeg` for each camera. For the first camera on port `16401`:
+
+   ```bash
+   ffmpeg -f v4l2 -input_format mjpeg -video_size 640x480 -framerate 30 -i /dev/video0 \
+     -an -c:v h264_v4l2m2m -pix_fmt yuv420p -b:v 2M -g 60 -bf 0 \
+     -bsf:v dump_extra=freq=keyframe -listen 1 -f h264 tcp://0.0.0.0:16401
+   ```
+
+   `h264_v4l2m2m` is the Pi 4's hardware encoder. It doesn't accept x264 options such as `-profile:v baseline`. **A Pi 5 has no hardware H.264 encoder**: replace `-c:v h264_v4l2m2m` with `-c:v libx264 -preset ultrafast -tune zerolatency`.
+
+3. On the basestation, with the backend running, publish each camera into its slot. Replace `<pi-ip>` with the Pi's IP:
+
+   ```bash
+   lk room join --url ws://127.0.0.1:7880 --api-key devkey --api-secret secret \
+     --identity drive-front --fps 30 --publish h264://<pi-ip>:16401 rover
+   ```
+
+For the next camera, use `/dev/video2`, port `16402` and `--identity drive-rear`, and so on.
+
+#### Cameras plugged into a Mac (for testing)
+
+1. Find each camera's number. The built-in camera is usually `0`.
+
+   ```bash
+   ffmpeg -hide_banner -f avfoundation -list_devices true -i ""
+   ```
+
+2. Start `ffmpeg`. For camera `1` on port `16401`:
+
+   ```bash
+   ffmpeg -f avfoundation -framerate 25 -video_size 640x480 -i "1" \
+     -c:v libx264 -preset ultrafast -tune zerolatency -x264-params sliced-threads=0 \
+     -profile:v baseline -pix_fmt yuv420p -bf 0 -g 50 -b:v 2M \
+     -bsf:v h264_mp4toannexb -listen 1 -f h264 tcp://127.0.0.1:16401
+   ```
+
+3. Publish it into a slot:
+
+   ```bash
+   lk room join --url ws://127.0.0.1:7880 --api-key devkey --api-secret secret \
+     --identity drive-front --fps 25 --publish h264://127.0.0.1:16401 rover
+   ```
+
+For more cameras, change the camera number (`-i "0"`), the port (`16402`, in both commands) and the slot name (`drive-rear`).
+
+#### Without any cameras
+
+Publish LiveKit's demo video into a slot:
 
 ```bash
 lk room join --url ws://127.0.0.1:7880 --api-key devkey --api-secret secret \
-  --identity cam-1 --publish h264://127.0.0.1:16401 rover
+  --identity drive-front --publish-demo rover
 ```
 
-For more cameras, change the camera number (`-i "2"`), the port (`16402`) and the identity (`cam-2`) in both commands.
+#### `eq2-cameras` (the onboard program)
 
-To test without any cameras, publish a demo video:
+`onboard/cameras` is the team's program for the rover: it runs on the Pi and publishes straight to LiveKit. Install it with `onboard/cameras/pi-install.sh` (64-bit Raspberry Pi OS, trixie), then set `LIVEKIT_WS_URL=ws://<basestation-ip>:7880` and `LIVEKIT_AUTH_TOKEN` (see `onboard/cameras/env_setup.sh`; the token lasts 24 hours).
 
-```bash
-lk room join --url ws://127.0.0.1:7880 --api-key devkey --api-secret secret \
-  --identity demo-1 --publish-demo rover
-```
+It doesn't fill the grid yet: it publishes every camera under one identity, `rover-camera`, with unnamed tracks, so no feed matches a slot name. Use the `ffmpeg` method above until that is changed.
 
-To check which feeds have joined, run the following. Each camera should show `tracks: 1`.
+#### Checking the feeds
+
+To see which feeds have joined, run the following. Each camera should show `tracks: 1`.
 
 ```bash
 lk room participants list rover --url http://127.0.0.1:7880 --api-key devkey --api-secret secret
@@ -101,6 +149,9 @@ lk room participants list rover --url http://127.0.0.1:7880 --api-key devkey --a
 | `Selected framerate ... is not supported by the device`      | Use one of the modes ffmpeg lists after the error for `-framerate` and `-video_size`.                                                   |
 | Only the top strip of the video shows, and the rest is green | Keep `-x264-params sliced-threads=0`. Without it, `lk` shows only the first slice of each frame.                                        |
 | Slot stays black                                             | A feed only appears from its next full frame, every 2 seconds with `-g 50`. If it stays black, restart that camera's `ffmpeg` and `lk`. |
+| Slot says "No signal" but the camera shows `tracks: 1`       | The `--identity` doesn't match a slot name on that page. See the table under Camera feeds.                                              |
+| Another feed drops out when a camera joins                   | Two feeds are using the same `--identity`. LiveKit disconnects the older one. Give each camera its own name.                            |
+| `Unable to parse option value "baseline"` on the Pi          | Remove `-profile:v baseline` and other x264 options; `h264_v4l2m2m` doesn't accept them.                                                |
 
 ## Other scripts
 
