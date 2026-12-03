@@ -75,7 +75,10 @@ export function ArtificialHorizon({
               const halfWidth = Math.abs(angle) === 10 ? 30 : 23;
 
               return (
-                <g key={angle}>
+                <g
+                  key={angle}
+                  className={Math.abs(angle) >= 20 ? styles.horizon__pitchWarning : undefined}
+                >
                   <line
                     x1={-halfWidth}
                     y1={y}

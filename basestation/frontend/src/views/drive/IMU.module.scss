@@ -79,6 +79,10 @@
       font-size: 2rem;
     }
   }
+
+  &__warning {
+    color: var(--horizon-warning, #ff6262);
+  }
 }
 
 @container (max-width: 420px) {

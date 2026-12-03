@@ -1,0 +1,27 @@
+
+
+Name: HealthReply@$ROVER
+
+
+RequestFormat {
+    # Return the timestamp from the ping
+    Timestamp: float
+
+    # The device hostname
+    Hostname: string[20]
+
+    # CPU Usage
+    CPUUsage: float
+
+    # Memory Usage
+    MemoryUsage: float
+
+    # Temperature
+    Temperature: float
+}
+
+
+# This is used for transactional communications in the same format as above
+ResponseFormat {
+
+}
