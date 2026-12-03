@@ -1,0 +1,40 @@
+// Non-blocking stepper driver for one axis with a limit switch at each end.
+// Call tick() every time through loop(); it never blocks while moving.
+//
+// Limit switches are wired NC with an external pull-up, so each pin reads:
+//   LOW  = not pressed (closed)
+//   HIGH = pressed OR wire broken / connector unplugged (fail-safe)
+//
+// Position is in microsteps, positive towards limit switch B. It starts at 0
+// wherever the axis is at power-on, so absolute targets only mean something
+// once the axis has been homed.
+#pragma once
+
+#include <Arduino.h>
+#include <BoardConfig.h>
+
+class Stepper {
+public:
+  Stepper(const AxisPins &pins, const StepperConfig &config);
+
+  void begin();                     // configure pins; call once from setup()
+  void tick();                      // call every loop(); steps when one is due
+
+  void set_steps(int16_t target);   // absolute target position, in microsteps
+  void stop();                      // finish the current pulse, then hold
+
+  int32_t position() const { return position_; }
+  bool moving() const { return position_ != target_ || step_high_; }
+  bool at_limit_a() const;
+  bool at_limit_b() const;
+
+  bool limit_pressed(uint8_t pin);
+private:
+  const AxisPins &pins_;
+  const StepperConfig &config_;
+  int32_t position_ = 0;
+  int32_t target_ = 0;
+  int8_t direction_ = 0;            // +1 towards B, -1 towards A, 0 not yet set
+  bool step_high_ = false;
+  uint32_t last_edge_us_ = 0;
+};
