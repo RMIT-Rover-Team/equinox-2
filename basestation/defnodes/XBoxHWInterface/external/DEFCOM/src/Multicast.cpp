@@ -97,6 +97,10 @@ udpget::udpget(const std::string& ip, int port, int buff_size, std::string MCAST
 
 unsigned char* udpget::getdat() {
     ssize_t len = recv(sock, buffer, buff_size, 0);
+
+    if (len < 0){
+        throw std::runtime_error("Timeout Receiving Datagram");
+    }
     return buffer;
 }
 
@@ -129,4 +133,12 @@ void udpget::join_multicast_all_interfaces(const std::string& group_ip) {
     }
 
     freeifaddrs(ifaddr);
+}
+
+void udpget::setTimeout(int ms) {
+    struct timeval timeout;
+    timeout.tv_sec = ms / 1000;
+    timeout.tv_usec = (ms % 1000) * 1000; // Remaining usec from ms
+
+    setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
 }

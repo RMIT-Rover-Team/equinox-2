@@ -6,6 +6,7 @@
 #include <unistd.h>
 #include <arpa/inet.h>
 #include <sys/socket.h>
+#include <sys/time.h>
 
 
 bool GenericNetWrapper::senddat(unsigned char* data, int bufsize) {
@@ -30,8 +31,13 @@ unsigned char* GenericNetWrapper::getdat(int bufsize) {
 
     ssize_t rec = recv(sockfd, buffer, bufsize, 0);
     if (rec <= 0) { 
+        if ((errno == EAGAIN) || (errno == EWOULDBLOCK)){ // This is a timeout so we flag it
+            throw std::runtime_error("Timeout awaiting Message");
+        }
+        // otherwise Connection closed
         this->closeCon(); 
         return nullptr; 
+        
     }
 
     //Update the statistics
@@ -64,4 +70,13 @@ void GenericNetWrapper::setPriority(int priority) {
     // Set the priority
     unsigned char tos = priMap[priority];
     setsockopt(this->sockfd, IPPROTO_IP, IP_TOS, &tos, sizeof(tos));
+}
+
+void GenericNetWrapper::setTimeout(int ms){
+    struct timeval timeout;
+    timeout.tv_sec = ms / 1000;
+    timeout.tv_usec = (ms % 1000) * 1000; // Remaining usec from ms
+
+    setsockopt(this->sockfd, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
+
 }
