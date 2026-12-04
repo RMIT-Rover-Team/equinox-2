@@ -1,12 +1,12 @@
 import Cameras from '../../components/cameras/Cameras';
 import ExcavatorView from './ExcavatorView';
-import { useTopic } from '../../socket/useTopic';
+import { useSubscriber } from '../../socket/useSubscriber';
 import { type ReceiveExcavatorStatus } from '../../socket/data/excavator';
 
 import styles from './Excavator.module.scss';
 
 function Excavator() {
-	const excavator = useTopic<ReceiveExcavatorStatus>('excavatorStatus');
+	const excavator = useSubscriber<ReceiveExcavatorStatus>('excavatorStatus');
 
 	return (
 		<div className={styles.body}>

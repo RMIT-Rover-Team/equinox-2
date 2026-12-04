@@ -1,15 +1,15 @@
 import Cameras from '../../components/cameras/Cameras';
 import IMU from './IMU';
 import RoverView from './RoverView';
-import { useTopic } from '../../socket/useTopic';
+import { useSubscriber } from '../../socket/useSubscriber';
 import { type ReceiveIMU } from '../../socket/data/imu';
 import { type ReceiveDriveStatus } from '../../socket/data/drive';
 
 import styles from './Drive.module.scss';
 
 function Drive() {
-	const imu = useTopic<ReceiveIMU>('IMUStatus');
-	const drive = useTopic<ReceiveDriveStatus>('driveStatus');
+	const imu = useSubscriber<ReceiveIMU>('IMUStatus');
+	const drive = useSubscriber<ReceiveDriveStatus>('driveStatus');
 
 	return (
 		<div className={styles.body}>
