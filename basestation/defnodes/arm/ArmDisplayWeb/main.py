@@ -33,12 +33,32 @@ class app:
             self.robot_urdf,
         )
 
+        self.server.scene.configure_fog(
+            near=3.0,
+            far=20.0,
+            color=(80, 80, 80),
+        )
+
         # Add the IK Target
         self.target = self.server.scene.add_frame(
             "/target",
             axes_length=0.1,
             axes_radius=0.003,
             position=(0.0, 0.0, 0.0),
+        )
+
+        # Add ground grid
+        self.trimesh_scene = self.robot._urdf.scene;
+        self.server.add_grid(
+            "/grid",
+                    width=200,
+                    height=200,
+                    position=(
+                        0.0,
+                        0.0,
+                        # Get the minimum z value of the trimesh scene.
+                        self.trimesh_scene.bounds[0, 2] if self.trimesh_scene is not None else 0.0,
+                    ),
         )
 
 
