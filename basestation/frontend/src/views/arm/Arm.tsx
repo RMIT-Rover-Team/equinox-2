@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { type ArmMode, type SendArm, type ReceiveArm } from "../../socket/data/arm";
+import { type SendArm, type ReceiveArm } from "../../socket/data/arm";
 import { useSubscriber } from "../../socket/useSubscriber";
 import { usePublisher } from "../../socket/usePublisher";
 import styles from "./Arm.module.scss";
