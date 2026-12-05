@@ -1,9 +1,9 @@
-import * as React from "react";
-
 interface InstrumentGaugeProps {
   instrument: "drill" | "microscope";
   /** Travel percentage: 0 at the top, 100 at the bottom. null means unknown. */
   position: number | null;
+  /** Signed horizontal travel, from -100 (left) to 100 (right). */
+  lateralPercent?: number;
   className?: string;
 }
 
@@ -281,6 +281,7 @@ const microscope = (
 export function InstrumentGauge({
   instrument,
   position,
+  lateralPercent,
   className,
 }: InstrumentGaugeProps) {
   const percent =
@@ -288,14 +289,17 @@ export function InstrumentGauge({
       ? Math.min(100, Math.max(0, position))
       : null;
   const label = instrument === "drill" ? "Drill" : "Microscope stage";
-  const reading = percent === null ? "position unknown" : `${percent}% travel`;
+  const showLateral = instrument === "microscope" && lateralPercent !== undefined;
+  const reading = percent === null ? "position unknown" : showLateral
+    ? `height ${100 - percent}%, horizontal position ${lateralPercent}%`
+    : `${percent}% travel`;
 
   return (
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 200 400"
+      viewBox={showLateral ? "0 0 200 424" : "0 0 200 400"}
       width="200"
-      height="400"
+      height={showLateral ? 424 : 400}
       className={className}
       role="img"
       aria-label={`${label}, ${reading}`}
@@ -320,6 +324,14 @@ export function InstrumentGauge({
             strokeWidth="1.3"
             strokeLinejoin="round"
           />
+        </g>
+      )}
+      {showLateral && (
+        <g>
+          <path d="M20 401v10h160v-10 M60 405v6 M100 400v11 M140 405v6"
+            fill="none" stroke="#9198a0" strokeWidth="2" />
+          <path d="M-7 0H7L0 12Z" fill="#f5f7fa" stroke="#13171c"
+            transform={`translate(${100 + 0.8 * lateralPercent} 395)`} />
         </g>
       )}
     </svg>

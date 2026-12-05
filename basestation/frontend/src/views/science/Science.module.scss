@@ -4,14 +4,16 @@
   background-color: var(--color-bg);
 
   display: grid;
-  grid-template-columns: 1fr 1.25fr 1fr;
-  grid-template-rows: repeat(1, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 8px;
   padding: 1rem;
 }
 
 .science__previewSection {
   grid-area: 1 / 1 / 2 / 2;
+  min-width: 0;
+  min-height: 0;
   height: 100%;
 
   background-color: var(--color-surface);
@@ -22,6 +24,10 @@
 
 .science__controlSection {
   grid-area: 1 / 2 / 2 / 3;
+  display: grid;
+  grid-template-rows: auto repeat(2, minmax(0, 1fr));
+  gap: var(--space-sm);
+  min-height: 0;
   min-width: 0;
   overflow: auto;
   container-type: inline-size;
@@ -35,6 +41,10 @@
 
 .science__resultsSection {
   grid-area: 1 / 3 / 2 / 4;
+  container-type: inline-size;
+  min-width: 0;
+  overflow: auto;
+  padding: var(--space-md);
   height: 100%;
   background-color: var(--color-surface);
   border-radius: var(--radius);
@@ -47,14 +57,90 @@
   font-size: var(--font-size-lg);
 }
 
-.drill {
+.stage, .temperaturePanel {
   padding: var(--space-md);
   background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
 }
 
-.drillHeader {
+.science__controlSection > h2 { margin: 0; }
+.stage {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--space-sm);
+  min-height: 0;
+}
+
+.axisSteps.steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.temperaturePanel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-md);
+}
+
+.padToggle {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  gap: var(--space-sm);
+  cursor: pointer;
+
+  input {
+    appearance: none;
+    display: inline-grid;
+    align-items: center;
+    flex: none;
+    width: 2.75rem;
+    height: 1.5rem;
+    margin: 0;
+    padding: 0.125rem;
+    border: 1px solid var(--color-text-muted);
+    border-radius: 2rem;
+    background: var(--color-surface-raised);
+    cursor: inherit;
+
+    &::before {
+      content: "";
+      width: 1rem;
+      height: 1rem;
+      border-radius: 50%;
+      background: var(--color-text);
+    }
+
+    &:checked {
+      background: var(--color-accent);
+      border-color: var(--color-accent);
+
+      &::before {
+        transform: translateX(1.25rem);
+        background: var(--color-bg);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      &, &::before { transition: background-color 150ms, transform 150ms; }
+    }
+
+    @media (forced-colors: active) {
+      appearance: auto;
+      &::before { content: none; }
+    }
+  }
+
+  span {
+    min-width: 3ch;
+    color: var(--color-text-muted);
+    font: var(--font-size-lg) var(--font-mono);
+  }
+
+  input:checked ~ span { color: var(--color-accent); }
+}
+
+.stageHeader {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -69,23 +155,24 @@
   }
 }
 
-.drillBody {
+.stageBody {
   display: grid;
-  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 24%) minmax(0, 1fr);
   align-items: center;
   gap: var(--space-md);
-  margin-top: var(--space-md);
+  min-height: 0;
 }
 
 .controlSection__instrumentGauge {
   width: 100%;
   max-width: 150px;
-  height: auto;
+  height: 100%;
+  min-height: 0;
   justify-self: center;
 }
 .controls {
   display: grid;
-  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: var(--space-md);
   min-width: 0;
@@ -183,11 +270,56 @@
   font-family: var(--font-mono);
 }
 
-@container (max-width: 480px) {
-  .drillBody {
-    grid-template-columns: 1fr;
+@container (max-width: 540px) {
+  .stage { padding: var(--space-sm); }
+  .controls, .stageBody { gap: var(--space-sm); }
+  .readout strong, .speedField { font-size: clamp(1.25rem, 6cqi, 2rem); }
+  .readout small { font-size: var(--font-size-md); }
+  .readout > span:first-child, .modeButton { font-size: 0.875rem; }
+}
+
+@media (max-height: 800px) {
+  .science__container, .science__controlSection, .science__resultsSection, .stage { padding: var(--space-sm); }
+  .controls, .stageBody { gap: var(--space-sm); }
+  .modeButton, .controlSection__instrumentBtn { padding-block: var(--space-xs); }
+  .axisSteps.steps { grid-column: auto; }
+  .readout strong, .speedField { font-size: clamp(1.25rem, 5cqi, 2rem); }
+}
+
+.panelPicker { display: none; }
+
+@media (max-width: 1023px), (max-height: 640px) {
+  .science__container {
+    grid-template: auto minmax(0, 1fr) / minmax(0, 1fr);
+    padding: var(--space-xs);
+    gap: var(--space-xs);
   }
-  .controlSection__instrumentGauge {
-    max-width: 100px;
+
+  .panelPicker {
+    display: flex;
+    gap: var(--space-xs);
+    button { flex: 1; padding: var(--space-xs); font-size: var(--font-size-sm); }
   }
+
+  .science__previewSection, .science__controlSection, .science__resultsSection {
+    grid-area: 2 / 1;
+    padding: var(--space-xs);
+  }
+
+  .science__controlSection { grid-template-rows: auto minmax(0, 1fr); }
+
+  [data-panel="Preview"] :is(.science__controlSection, .science__resultsSection),
+  [data-panel="Temperature"] :is(.science__controlSection, .science__previewSection),
+  :is([data-panel="Drill"], [data-panel="Microscope"]) :is(.science__resultsSection, .science__previewSection),
+  [data-panel="Drill"] [data-stage="Microscope"],
+  [data-panel="Microscope"] [data-stage="Drill"] { display: none; }
+}
+
+@media (min-width: 600px) and (max-height: 500px) {
+  .controls {
+    grid-template-columns: auto auto 1fr;
+    align-items: center;
+    .steps { grid-column: auto; }
+  }
+  [data-stage="Microscope"] .controls { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
