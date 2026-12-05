@@ -4,7 +4,7 @@
   background-color: var(--color-bg);
 
   display: grid;
-  grid-template-columns: 1fr 2fr 1fr;
+  grid-template-columns: 1fr 1.25fr 1fr;
   grid-template-rows: repeat(1, 1fr);
   gap: 8px;
   padding: 1rem;
@@ -22,6 +22,10 @@
 
 .science__controlSection {
   grid-area: 1 / 2 / 2 / 3;
+  min-width: 0;
+  overflow: auto;
+  container-type: inline-size;
+  padding: 1rem;
   height: 100%;
   background-color: var(--color-surface);
   border-radius: var(--radius);
@@ -36,4 +40,154 @@
   border-radius: var(--radius);
   border: 1px solid var(--color-border);
   border-color: var(--color-border);
+}
+
+.controlSection__heading {
+  margin: 0 0 var(--space-md);
+  font-size: var(--font-size-lg);
+}
+
+.drill {
+  padding: var(--space-md);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.drillHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding-bottom: var(--space-sm);
+  border-bottom: 1px solid var(--color-border);
+
+  h3 {
+    margin: 0;
+    font-size: var(--font-size-md);
+  }
+}
+
+.drillBody {
+  display: grid;
+  grid-template-columns: minmax(0, 150px) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.controlSection__instrumentGauge {
+  width: 100%;
+  max-width: 150px;
+  height: auto;
+  justify-self: center;
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(max-content, 1fr));
+  align-items: start;
+  gap: var(--space-md);
+  min-width: 0;
+}
+.readout {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: var(--space-xs);
+}
+
+.readout > span:first-child,
+.steps legend {
+  color: var(--color-text-muted);
+}
+
+.readout > span:first-child { font-size: var(--font-size-md); }
+
+.readout strong,
+.speedField {
+  font: clamp(2rem, 8cqi, 2.75rem) var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.readout small {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-muted);
+}
+
+.speedField {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+
+  input {
+    width: calc(4ch + 1.25rem);
+    text-align: center;
+    box-sizing: content-box;
+    padding: var(--space-xs) var(--space-sm);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    color: var(--color-text);
+    background: var(--color-surface);
+    font: inherit;
+  }
+}
+
+.steps {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-xs);
+  min-width: 0;
+  border: 0;
+  padding: 0;
+  margin: 0;
+
+  legend {
+    font-size: var(--font-size-sm);
+    padding: 0 0 var(--space-sm);
+  }
+}
+
+.modeButton,
+.controlSection__instrumentBtn {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  padding: var(--space-sm) var(--space-xs);
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+
+  &:hover,
+  &:active {
+    border-color: var(--color-accent);
+  }
+}
+
+.modeButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs);
+}
+
+.modeButton {
+  padding-inline: var(--space-sm);
+
+  &[aria-pressed="true"] {
+    background: var(--color-accent);
+    border-color: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 600;
+  }
+}
+.controlSection__instrumentBtn {
+  font-family: var(--font-mono);
+}
+
+@container (max-width: 480px) {
+  .drillBody {
+    grid-template-columns: 1fr;
+  }
+  .controlSection__instrumentGauge {
+    max-width: 100px;
+  }
 }
