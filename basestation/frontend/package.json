@@ -14,9 +14,13 @@
   },
   "dependencies": {
     "@livekit/components-react": "^2.9.25",
+    "@react-three/fiber": "^9.8.2",
+    "@types/three": "^0.187.0",
     "livekit-client": "^2.23.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "three": "^0.187.0",
+    "urdf-loader": "^0.13.1"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
