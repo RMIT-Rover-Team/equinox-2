@@ -9,3 +9,10 @@
 	min-height: 0;
 	overflow: auto;
 }
+
+@media (max-width: 480px), (max-height: 500px) {
+  .layout:has([data-panel]) {
+    --banner-min-height: 0px;
+    --space-md: 8px;
+  }
+}

@@ -4,6 +4,8 @@
 	grid-template-rows: 3fr 1fr; // large panel is 3x the height of the small row
 	gap: var(--space-sm);
 	height: 100%;
+
+	&:has(> :only-child) { grid-template: 1fr / 1fr; }
 }
 
 .feed {
