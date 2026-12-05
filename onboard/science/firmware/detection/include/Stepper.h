@@ -25,16 +25,16 @@ public:
 
   int32_t position() const { return position_; }
   bool moving() const { return position_ != target_ || step_high_; }
-  bool at_limit_a() const;
-  bool at_limit_b() const;
+  bool at_limit() const;
 
-  bool limit_pressed(uint8_t pin);
+  static bool limit_pressed(uint8_t pin);  // reads only the pin given: no object state
 private:
   const AxisPins &pins_;
   const StepperConfig &config_;
   int32_t position_ = 0;
   int32_t target_ = 0;
   int8_t direction_ = 0;            // +1 towards B, -1 towards A, 0 not yet set
+  int8_t blocked_direction_ = 0;
   bool step_high_ = false;
   uint32_t last_edge_us_ = 0;
 };

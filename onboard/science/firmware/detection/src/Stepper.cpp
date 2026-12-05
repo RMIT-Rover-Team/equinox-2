@@ -1,18 +1,15 @@
 #include <Stepper.h>
 
-namespace {
 
 // True only if the switch reads pressed (HIGH) on 3 reads in a row, to reject
 // noise and bounce. Returns immediately when the switch isn't pressed.
-bool limit_pressed(uint8_t pin) {
+bool Stepper::limit_pressed(uint8_t pin) {
   for (uint8_t i = 0; i < 3; i++) {
     if (digitalRead(pin) == LOW) return false;
     delayMicroseconds(200);
   }
   return true;
 }
-
-}  // namespace
 
 Stepper::Stepper(const AxisPins &pins, const StepperConfig &config)
     : pins_(pins), config_(config) {}
@@ -29,16 +26,14 @@ void Stepper::begin() {
 
   // Plain inputs: INPUT also leaves the internal pull-up off (the board has
   // external 10k pull-ups).
-  pinMode(pins_.limits.a, INPUT);
-  pinMode(pins_.limits.b, INPUT);
+  pinMode(pins_.limit, INPUT);
 }
 
 void Stepper::set_steps(int16_t target) { target_ = target; }
 
 void Stepper::stop() { target_ = position_; }
 
-bool Stepper::at_limit_a() const { return limit_pressed(pins_.limits.a); }
-bool Stepper::at_limit_b() const { return limit_pressed(pins_.limits.b); }
+bool Stepper::at_limit() const { return limit_pressed(pins_.limit); }
 
 void Stepper::tick() {
   const uint32_t now = micros();
@@ -65,9 +60,14 @@ void Stepper::tick() {
 
   // Never step into a pressed switch. Only the switch in the direction of
   // travel matters, so the axis can still move away from the one it's on.
-  if (wanted > 0 ? at_limit_b() : at_limit_a()) {
-    stop();
-    return;
+  if (at_limit()) {
+    if (blocked_direction_ == 0) blocked_direction_ = wanted;
+    if(wanted == blocked_direction_) {
+      stop();
+      return;
+    }
+  } else {
+    blocked_direction_ = 0;
   }
 
   digitalWrite(pins_.stepper.step, HIGH);  // rising edge: the driver takes a microstep

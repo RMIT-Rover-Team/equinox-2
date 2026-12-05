@@ -1,5 +1,6 @@
 #pragma once
 
+#include "pins_arduino.h"
 #include <Arduino.h>  // LOW, HIGH, PB6, PB7
 #include <stdint.h>
 
@@ -10,14 +11,10 @@ struct StepperPins {
   uint8_t ms2;
 };
 
-struct LimitSwitchPins {
-  uint8_t a;
-  uint8_t b;
-};
 
 struct AxisPins {
   StepperPins stepper;
-  LimitSwitchPins limits;
+  uint8_t limit;
 };
 
 struct StepperConfig {
@@ -31,7 +28,11 @@ namespace BoardConfig {
 
 constexpr AxisPins AxisA{
     .stepper = {.dir = 2, .step = 3, .ms1 = 4, .ms2 = 7},   // PD2, PD3, PD4, PD7
-    .limits  = {.a = PIN_PB6, .b = PIN_PB7},                // J2, J3 (MiniCore: D20, D21)
+    .limit  = PIN_PB6,                // J2, J3 (MiniCore: D20, D21)
+};
+constexpr AxisPins AxisB{
+    .stepper = {.dir = A0, .step = A1, .ms1 = A2, .ms2 = A3},   // PC0, PC1, PC2, PC3
+    .limit  = PIN_PB7,                // J2, J3 (MiniCore: D20, D21)
 };
 
 constexpr StepperConfig StepperAConfig{
@@ -41,9 +42,15 @@ constexpr StepperConfig StepperAConfig{
     .dir_toward_b        = HIGH,
 };
 
-// CAN device ID that sends Stepper A its target (TxInt16, slot 0).
-// TODO: confirm against the science CAN standards page / host DeviceID list.
-constexpr uint8_t StepperADeviceId = 0x0;
+constexpr StepperConfig StepperBConfig{
+    .micro_mode          = 8,
+    .step_half_period_us = 1000,  // 500 steps/s
+    .dir_toward_a        = LOW,
+    .dir_toward_b        = HIGH,
+};
+
+constexpr uint8_t DetectionHeightDeviceId = 0x1;
+constexpr uint8_t DetectionLateralDeviceId = 0x2;
 
 // Microsteps per full revolution.
 constexpr uint16_t StepsPerRev = 200 * StepperAConfig.micro_mode;

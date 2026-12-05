@@ -8,6 +8,7 @@
 namespace {
 RoverCanSlave *can_slave = nullptr;
 Stepper stepper_a(BoardConfig::AxisA, BoardConfig::StepperAConfig);
+Stepper stepper_b(BoardConfig::AxisB, BoardConfig::StepperBConfig);
 }  // namespace
 
 void setup() {
@@ -22,15 +23,21 @@ void setup() {
   static RoverCanSlave rover_can_slave(&equcan);
   can_slave = &rover_can_slave;
 
-  // The handlers are plain function pointers: these lambdas capture nothing
-  // and reach stepper_a because it's a namespace-scope object.
   can_slave->handle_tx_int16 = [](uint8_t device_id, const int16_t nums[4]) {
-    if (device_id == BoardConfig::StepperADeviceId) stepper_a.set_steps(nums[0]);
+    switch (device_id) {
+      case BoardConfig::DetectionHeightDeviceId:
+        stepper_a.set_steps(nums[0]);
+        break;
+      case BoardConfig::DetectionLateralDeviceId:
+        stepper_b.set_steps(nums[0]);
+        break;
+    }
   };
-  can_slave->handle_estop = [] { stepper_a.stop(); };
+  can_slave->handle_estop = [] { stepper_a.stop(); stepper_b.stop(); };
 }
 
 void loop() {
   can_slave->noBlockListenTick();
   stepper_a.tick();
+  stepper_b.tick();
 }
