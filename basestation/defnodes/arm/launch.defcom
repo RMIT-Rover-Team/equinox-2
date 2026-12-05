@@ -1,0 +1,28 @@
+# Launch File - Specifies the order and delay after each node launch
+Nodes {
+    ArmControllerView {
+        Order: 0
+        PostDelay: 0.1
+        Args: []
+    }
+    ArmDisplayWeb {
+        Order: 2
+        PostDelay: 0.1
+        Args: []
+    }
+    ArmXBControl {
+        Order: 3
+        PostDelay: 0.1
+        Args: []
+    }
+    IKModel {
+        Order: 4
+        PostDelay: 2
+        Args: []
+    }
+}
+
+Environment {
+    # The FQDN for the basestation laptop
+    BASESTATION: localhost
+}

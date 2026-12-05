@@ -1,0 +1,17 @@
+
+Name: IMU@$BASESTATION
+
+RequestFormat {
+    GyroX: float
+    GyroY: float
+    GyroZ: float
+    AccelX: float
+    AccelY: float
+    AccelZ: float
+}
+
+
+# This is used for transactional communications in the same format as above
+ResponseFormat {
+
+}

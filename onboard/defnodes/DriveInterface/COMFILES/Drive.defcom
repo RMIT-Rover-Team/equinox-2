@@ -1,0 +1,23 @@
+
+
+Name: Drive@$ROVER
+Priority: 6
+
+RequestFormat {
+    LeftSpeed: float
+    RightSpeed: float
+
+    # The mode of the drive - 0 = Unlocked, 2 = Locked
+    DriveMode: char
+
+    # Flags for each 0/1
+    EStop: char
+    Enable: char
+    Calibrate: char
+}
+
+
+# This is used for transactional communications in the same format as above
+ResponseFormat {
+
+}
