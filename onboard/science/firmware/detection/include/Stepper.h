@@ -13,6 +13,13 @@
 #include <Arduino.h>
 #include <BoardConfig.h>
 
+// 1 = print what each stepper is doing to Serial; 0 = compile the prints out.
+// Prints happen on events plus every 100 steps, not every step: at 9600 baud
+// each character takes ~1 ms, so per-step prints would slow stepping a lot.
+#ifndef STEPPER_DEBUG
+#define STEPPER_DEBUG 1
+#endif
+
 class Stepper {
 public:
   Stepper(const AxisPins &pins, const StepperConfig &config);
@@ -37,4 +44,8 @@ private:
   int8_t blocked_direction_ = 0;
   bool step_high_ = false;
   uint32_t last_edge_us_ = 0;
+#if STEPPER_DEBUG
+  bool was_moving_ = false;         // for printing "start" / "reached" once per move
+  void log_prefix() const;          // prints "[S<step pin>] "
+#endif
 };

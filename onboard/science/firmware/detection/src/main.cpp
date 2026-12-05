@@ -15,6 +15,7 @@ void setup() {
   Serial.begin(9600);
 
   stepper_a.begin();
+  stepper_b.begin();
 
   Serial.println(F("Initializing EQUCAN"));
   static EQUCAN equcan;
@@ -23,12 +24,18 @@ void setup() {
   static RoverCanSlave rover_can_slave(&equcan);
   can_slave = &rover_can_slave;
 
+  Serial.println(F("Initialized!"));
   can_slave->handle_tx_int16 = [](uint8_t device_id, const int16_t nums[4]) {
+    Serial.println(F("Received TX INT 16"));
     switch (device_id) {
       case BoardConfig::DetectionHeightDeviceId:
+        Serial.println(F("Detection Height"));
+        Serial.println(nums[0]);
         stepper_a.set_steps(nums[0]);
         break;
       case BoardConfig::DetectionLateralDeviceId:
+        Serial.println(F("Detection Lateral"));
+        Serial.println(nums[0]);
         stepper_b.set_steps(nums[0]);
         break;
     }
