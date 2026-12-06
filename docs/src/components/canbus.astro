@@ -1,0 +1,45 @@
+---
+import type { Board, Device } from "../types/can";
+
+interface Props {
+    board: Board;
+}
+
+const { board } = Astro.props;
+---
+
+<section id={board.id}>
+    <h2>{board.title}</h2>
+    {board.devices.map((device: Device) => (
+        <div>
+            <h3 id={`${board.id}-${device.id}`}>{device.name}</h3>
+            <p>{device.summary}</p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Group</th>
+                        <th>Device</th>
+                        <th>Command</th>
+                        <th>Payload</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {device.commands.map((c) => (
+                        <tr>
+                            <td>
+                                <code>{c.groupId}</code>
+                            </td>
+                            <td>
+                                <code>{c.deviceId}</code>
+                            </td>
+                            <td>
+                                <code>{c.commandId}</code>
+                            </td>
+                            <td>{c.payload}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </div>
+    ))}
+</section>
