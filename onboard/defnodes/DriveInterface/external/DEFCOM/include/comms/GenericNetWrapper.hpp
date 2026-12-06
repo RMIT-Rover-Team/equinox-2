@@ -24,6 +24,8 @@ class GenericNetWrapper {
     public:
         bool senddat(unsigned char* data, int bufsize = 1024);
         unsigned char* getdat(int bufsize = 1024);
+        bool exsenddat(unsigned char* data, int bufsize = 1024);
+        unsigned char* exgetdat(int bufsize = 1024);
         void closeCon();
         ConnInfo report();
 
@@ -31,6 +33,8 @@ class GenericNetWrapper {
 
     protected:
         ConnInfo info;
+        unsigned long lastSize = 0;
         unsigned char* buffer = nullptr;
+        unsigned char* extbuffer = nullptr;
         int sockfd;
 };

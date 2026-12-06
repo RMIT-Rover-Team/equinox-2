@@ -1,4 +1,4 @@
-Name: Drive@$BASESTATION
+Name: MiniDrive@$BASESTATION
 Priority: 6
 
 RequestFormat {
