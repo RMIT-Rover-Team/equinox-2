@@ -4,11 +4,13 @@
 
 #include <BoardConfig.h>
 #include <Stepper.h>
+#include <Led.h>
 
 namespace {
 RoverCanSlave *can_slave = nullptr;
 Stepper stepper_a(BoardConfig::AxisA, BoardConfig::StepperAConfig);
 Stepper stepper_b(BoardConfig::AxisB, BoardConfig::StepperBConfig);
+Led led;
 }  // namespace
 
 void setup() {
@@ -16,7 +18,8 @@ void setup() {
 
   stepper_a.begin();
   stepper_b.begin();
-
+  led.begin();
+  led.set_light();
   Serial.println(F("Initializing EQUCAN"));
   static EQUCAN equcan;
 
@@ -37,6 +40,16 @@ void setup() {
         Serial.println(F("Detection Lateral"));
         Serial.println(nums[0]);
         stepper_b.set_steps(nums[0]);
+        break;
+    }
+  };
+  can_slave->handle_tx_int8 = [](uint8_t device_id, const int8_t nums[4]) {
+    switch (device_id) {
+      case 5:
+        led.set_light_quadrant(nums[0]);
+        break;
+      case 6:
+        led.set_light();
         break;
     }
   };

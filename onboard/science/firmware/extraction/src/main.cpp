@@ -6,11 +6,13 @@
 #include <Stepper.h>
 #include <Heater.h>
 #include <Thermistor.h>
+#include <Laser.h>
 #include <universalcan/CanTypes.h>
 namespace {
   RoverCanSlave *can_slave = nullptr;
   Stepper drill_stepper(BoardConfig::DrillHeightAxis, BoardConfig::DrillHeightConfig);
   Heater heater(BoardConfig::HeaterPins);
+  Laser laser(PIN_PB0);
 }  // namespace
 
 void setup() {
@@ -19,6 +21,9 @@ void setup() {
   mux_begin(BoardConfig::Mux);   // limit switches are read through the mux
   drill_stepper.begin();
   heater.begin();
+  laser.begin();
+
+  laser.set_status(true);
 
   Serial.println(F("Initializing EQUCAN"));
   static EQUCAN equcan;

@@ -4,7 +4,7 @@
 
 namespace {
   constexpr uint16_t NumPixels = 12;
-  constexpr uint8_t Pin = 0;
+  constexpr uint8_t Pin = PIN_PD0;
   constexpr uint8_t Brightness = 255;
 
 }  // namespace
@@ -12,11 +12,11 @@ namespace {
 // groups of 3, 2 seconds.
 class Led {
 private:
-  Adafruit_NeoPixel pixels_(NumPixels, Pin, NEO_GBR + NEO_KHZ800);
+  Adafruit_NeoPixel pixels_{NumPixels, Pin, NEO_GRB + NEO_KHZ800};
 
 public:
   Led();
   void begin();
-  void set_color();
-  void set_color_quadrant();
+  void set_light();
+  void set_light_quadrant(uint8_t quadrant);
 };
