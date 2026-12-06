@@ -55,7 +55,7 @@ struct VcanTest : public ::testing::Test {
     }
 
     // Next frame sent to `addr` with `command`; can_dlc is 0 if none arrives in time.
-    CANFrame expect_frame(CanAddress addr, CommandID command, uint32_t timeout_ms = 500) {
+    CANFrame expect_frame(CanAddress addr, CommandID::Value command, uint32_t timeout_ms = 500) {
         const uint16_t id = HeaderUtils::encode(
             Header{addr.group, addr.device, static_cast<uint8_t>(command)});
         return listener->readMSGFrom(id, HeaderMask::NoMask, timeout_ms);
