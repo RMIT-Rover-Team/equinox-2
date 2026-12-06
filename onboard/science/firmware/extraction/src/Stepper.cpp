@@ -14,9 +14,9 @@ void Stepper::log_prefix() const {
 
 // True only if the switch reads pressed (HIGH) on 3 reads in a row, to reject
 // noise and bounce. Returns immediately when the switch isn't pressed.
-bool Stepper::limit_pressed(uint8_t pin) {
+bool Stepper::limit_pressed() const {
   for (uint8_t i = 0; i < 3; i++) {
-    if (digitalRead(pin) == LOW) return false;
+    if (!pins_.limit_line_high()) return false;
     delayMicroseconds(200);
   }
   return true;
@@ -35,13 +35,11 @@ void Stepper::begin() {
   digitalWrite(pins_.stepper.ms1, LOW);
   digitalWrite(pins_.stepper.ms2, LOW);
 
-  // Plain inputs: INPUT also leaves the internal pull-up off (the board has
-  // external 10k pull-ups).
-  pinMode(pins_.limit, INPUT);
+  // The limit line is read through pins_.limit_line_high(); whatever it reads
+  // (a pin, a mux channel) is set up by the board before begin() is called.
 
   DBG(Serial.print(F("begin: step=")); Serial.print(pins_.stepper.step);
       Serial.print(F(" dir=")); Serial.print(pins_.stepper.dir);
-      Serial.print(F(" limit pin=")); Serial.print(pins_.limit);
       Serial.print(F(" limit pressed=")); Serial.println(at_limit()));
 }
 
@@ -58,7 +56,7 @@ void Stepper::stop() {
   target_ = position_;
 }
 
-bool Stepper::at_limit() const { return limit_pressed(pins_.limit); }
+bool Stepper::at_limit() const { return limit_pressed(); }
 
 void Stepper::tick() {
   const uint32_t now = micros();

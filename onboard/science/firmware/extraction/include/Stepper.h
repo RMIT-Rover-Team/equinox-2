@@ -34,7 +34,7 @@ public:
   bool moving() const { return position_ != target_ || step_high_; }
   bool at_limit() const;
 
-  static bool limit_pressed(uint8_t pin);  // reads only the pin given: no object state
+  bool limit_pressed() const;       // debounced read of this axis's limit line
 private:
   const AxisPins &pins_;
   const StepperConfig &config_;
