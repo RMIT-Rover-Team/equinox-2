@@ -89,7 +89,13 @@ void TXServerChannel::spawnClient(GenericNetWrapper* client){
 void TXServerChannel::clientProcess(GenericNetWrapper* client){
     while (client->report().Alive){
         //Get a message
-        unsigned char* inbuffer = client->getdat(this->definition.RequestMessageFormat.totalSize);
+        unsigned char* inbuffer = nullptr;
+        if (this->definition.RequestMessageFormat.totalSize > 1500){
+            inbuffer = client->exgetdat(this->definition.RequestMessageFormat.totalSize);
+        }
+        else {
+            inbuffer = client->getdat(this->definition.RequestMessageFormat.totalSize);
+        }
         
         if (inbuffer == nullptr){ // Null message is end of stream
             break;
@@ -113,8 +119,15 @@ void TXServerChannel::clientProcess(GenericNetWrapper* client){
         this->hookMutex.unlock();
 
         //Reply with the response
-        if (!client->senddat(LocalResponse.getDecodeBuffer(), LocalResponse.totalSize)){
-            break;
+        if (this->definition.ResponseMessageFormat.totalSize > 1500){
+            if (!client->exsenddat(LocalResponse.getDecodeBuffer(), LocalResponse.totalSize)){
+                break;
+            }
+        }
+        else {
+            if (!client->senddat(LocalResponse.getDecodeBuffer(), LocalResponse.totalSize)){
+                break;
+            }
         }
 
     }
@@ -164,10 +177,24 @@ MessageStructure TXClientChannel::getNewRequestObject(){
 
 MessageStructure TXClientChannel::request(MessageStructure requestData){
     // Send the request
-    this->con->senddat(requestData.getDecodeBuffer(), requestData.totalSize);
+    if (this->definition.RequestMessageFormat.totalSize > 1500){
+        // Extended frame
+        this->con->exsenddat(requestData.getDecodeBuffer(), requestData.totalSize);
+    }
+    else {
+        this->con->senddat(requestData.getDecodeBuffer(), requestData.totalSize);
+    }
+    
 
     // Get the response
-    unsigned char* message = this->con->getdat(this->definition.ResponseMessageFormat.totalSize);
+    unsigned char* message = nullptr;
+    if (this->definition.ResponseMessageFormat.totalSize > 1500){
+        // Extended frame
+        message = this->con->exgetdat(this->definition.ResponseMessageFormat.totalSize);
+    }
+    else {
+        message = this->con->getdat(this->definition.ResponseMessageFormat.totalSize);
+    }
 
     //Decode the response
     MessageStructure response(this->definition.ResponseMessageFormat);

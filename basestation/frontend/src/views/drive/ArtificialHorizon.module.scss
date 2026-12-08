@@ -1,0 +1,54 @@
+// Attitude indicator. Colours are local custom properties so the instrument
+// can be re-themed from outside without touching the SVG.
+.horizon {
+  --horizon-housing: #080d11;
+  --horizon-housing-edge: #30404a;
+  --horizon-sky: #254654;
+  --horizon-ground: #413d33;
+  --horizon-markings: #e1e8e9;
+  --horizon-reference: #c4f46b;
+  --horizon-warning: #ff6262;
+
+  display: block;
+
+  &__pitchWarning {
+    --horizon-markings: var(--horizon-warning);
+  }
+
+  &__housing {
+    fill: var(--horizon-housing);
+    stroke: var(--horizon-housing-edge);
+  }
+
+  &__sky {
+    fill: var(--horizon-sky);
+  }
+
+  &__ground {
+    fill: var(--horizon-ground);
+  }
+
+  // Horizon line, pitch ladder rungs and the fixed roll ticks.
+  &__line {
+    stroke: var(--horizon-markings);
+    stroke-width: 1;
+  }
+
+  &__label {
+    fill: var(--horizon-markings);
+    font-family: var(--font-mono);
+    font-size: 8px; // SVG user units: scales with the viewBox
+    dominant-baseline: middle;
+  }
+
+  &__pointer {
+    fill: var(--horizon-reference);
+  }
+
+  &__marker {
+    fill: none;
+    stroke: var(--horizon-reference);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+}

@@ -1,0 +1,79 @@
+.grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	grid-template-rows: 3fr 1fr; // large panel is 3x the height of the small row
+	gap: var(--space-sm);
+	height: 100%;
+}
+
+.feed {
+	position: relative;
+	min-height: 0;
+	overflow: hidden;
+	background: #000;
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	container-type: size; // lets a sideways video size itself from the slot
+
+	video {
+		position: absolute;
+		top: 50%;
+		left: 50%;
+		width: 100cqw;
+		height: 100cqh;
+		translate: -50% -50%;
+		object-fit: contain;
+
+		// Turned 90° or 270°: swap width and height so the rotated video still fits the slot
+		&.sideways {
+			width: 100cqh;
+			height: 100cqw;
+		}
+	}
+}
+
+// Invisible button over the whole slot for swapping it into the main view
+.select {
+	position: absolute;
+	inset: 0;
+	padding: 0;
+	background: none;
+	border: none;
+	cursor: pointer;
+
+	&:disabled {
+		cursor: default;
+	}
+}
+
+.label {
+	position: absolute;
+	top: var(--space-xs);
+	left: var(--space-xs);
+	padding: 2px var(--space-xs);
+	background: rgb(0 0 0 / 60%);
+	font-size: var(--font-size-sm);
+	pointer-events: none;
+}
+
+.rotate {
+	position: absolute;
+	top: var(--space-xs);
+	right: var(--space-xs);
+	display: grid;
+	place-items: center;
+	width: 28px;
+	height: 28px;
+	padding: 0;
+	background: rgb(0 0 0 / 60%);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius);
+	color: var(--color-text);
+	font-size: 1rem;
+	line-height: 1;
+	cursor: pointer;
+
+	&:hover {
+		border-color: var(--color-accent);
+	}
+}

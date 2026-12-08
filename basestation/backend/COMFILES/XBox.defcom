@@ -1,0 +1,48 @@
+
+Name: XBox@$BASESTATION
+
+
+RequestFormat {
+    # The Channel ID
+    Channel_ID: int
+
+    # The Sticks
+    L_Stick_X: float
+    L_Stick_Y: float
+    R_Stick_X: float
+    R_Stick_Y: float
+
+    # The Buttons
+    A_Button: char
+    B_Button: char
+    X_Button: char
+    Y_Button: char
+    
+    # The Triggers
+    L_Trigger: float
+    R_Trigger: float
+
+    # The D-Pad
+    D_Pad_Up: char
+    D_Pad_Down: char
+    D_Pad_Left: char
+    D_Pad_Right: char
+
+    # Select and Start
+    Select_Button: char
+    Start_Button: char
+
+    # Stick Buttons
+    L_Stick_Button: char
+    R_Stick_Button: char
+
+    # Bumpers
+    L_Bumper: char
+    R_Bumper: char
+}
+
+
+# This is used for transactional communications in the same format as above
+ResponseFormat {
+
+}

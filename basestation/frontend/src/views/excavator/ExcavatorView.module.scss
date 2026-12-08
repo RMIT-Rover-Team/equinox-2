@@ -1,0 +1,85 @@
+.excavator {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--space-md);
+	min-height: 260px;
+
+	&__status {
+		display: flex;
+		justify-content: center;
+		gap: var(--space-sm);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-mono);
+		font-size: var(--font-size-sm);
+
+		li {
+			padding: var(--space-xs) var(--space-sm);
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius);
+		}
+
+		span {
+			margin-right: var(--space-xs);
+			color: var(--color-text-muted);
+			text-transform: uppercase;
+		}
+
+		&--alarm {
+			border-color: var(--color-danger);
+			color: var(--color-danger);
+		}
+	}
+
+	// Frame, bucket and teeth positions in a row
+	&__positions {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: var(--space-sm);
+	}
+
+	&__metric {
+		padding: var(--space-sm);
+		background: var(--color-surface-raised);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		font-family: var(--font-mono);
+		text-align: center;
+
+		span {
+			font-size: var(--font-size-sm);
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: var(--color-accent);
+		}
+
+		p {
+			margin: 0;
+			font-size: 1.5rem;
+			line-height: 1.2;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	&__stage {
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		place-items: center;
+	}
+
+	&__image {
+		display: block;
+		max-width: 100%;
+		max-height: 100%;
+		// The drawing only fills the bottom 62% of the image, so crop off the empty top
+		aspect-ratio: 2160 / 1674;
+		object-fit: cover;
+		object-position: bottom;
+		// The image background is black; screen blending lets the panel show through
+		mix-blend-mode: screen;
+		opacity: 0.8;
+	}
+}

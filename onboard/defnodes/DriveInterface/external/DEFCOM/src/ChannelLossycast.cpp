@@ -54,10 +54,14 @@ LossyCastSubscriber::~LossyCastSubscriber(){
     delete sock;
 }
 
-MessageStructure LossyCastSubscriber::subscribe(){
+MessageStructure LossyCastSubscriber::subscribe(int strictOrdering){
     unsigned char* incoming;
     while (true){
         incoming = sock->getdat();
+
+        if (strictOrdering == 0){
+            break;
+        }
 
         uint64_t sequence;
         memcpy(&sequence, incoming, 8);
@@ -75,4 +79,8 @@ MessageStructure LossyCastSubscriber::subscribe(){
     return output;
 
 
+}
+
+MessageStructure LossyCastSubscriber::subscribe(){
+    return this->subscribe(1);
 }

@@ -1,0 +1,142 @@
+.rover {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--space-sm);
+	min-height: 260px;
+
+	&__stage {
+		flex: 1;
+		min-height: 0;
+		display: grid;
+		place-items: center;
+		container-type: size;
+	}
+
+	&__frame {
+		position: relative;
+		// The side boxes stick out 40% each side, so the rover plus boxes is 1.8x its width
+		width: min(100cqw / 1.8, 80cqh);
+		aspect-ratio: 2160 / 2700;
+		container-type: inline-size;
+	}
+
+	&__image {
+		display: block;
+		width: 100%;
+		height: 100%;
+		opacity: 0.8;
+	}
+
+	// Centred in the gap between each side's front and back wheels
+	&__arrow {
+		position: absolute;
+		top: 51%;
+		width: 14%;
+		aspect-ratio: 1;
+		translate: -50% -50%;
+		rotate: -90deg; // the image points right
+		// The image is only used as a shape, so the colour comes from background-color
+		mask: url('../../assets/arrow.png') center / contain no-repeat;
+		background-color: var(--color-text);
+		opacity: 0.8;
+		transition: background-color 150ms ease;
+
+		&--left {
+			left: 10.6%;
+		}
+
+		&--right {
+			left: 87.8%;
+		}
+
+		// Speed below 0: point backwards
+		&--reverse {
+			rotate: 90deg;
+		}
+
+		// That side's wheels are turning
+		&--moving {
+			background-color: var(--color-success);
+			opacity: 1;
+		}
+	}
+
+	&__side {
+		position: absolute;
+		// Vertically centred on the rover, whatever the box height
+		top: 50%;
+		translate: 0 -50%;
+		width: 40%;
+		padding: 2cqw 2.5cqw;
+		background: rgb(26 29 35 / 85%);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius);
+		font-family: var(--font-mono);
+
+		h3 {
+			margin: 0 0 1.5cqw;
+			font-size: clamp(0.625rem, 3.2cqw, 0.875rem);
+			font-weight: 600;
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: var(--color-accent);
+		}
+
+		&--left {
+			left: -40%;
+		}
+
+		&--right {
+			right: -40%;
+		}
+	}
+
+	&__metric {
+		& + & {
+			margin-top: 1.5cqw;
+		}
+
+		span {
+			font-size: clamp(0.5625rem, 2.6cqw, 0.75rem);
+			letter-spacing: 0.08em;
+			text-transform: uppercase;
+			color: var(--color-text-muted);
+		}
+
+		p {
+			margin: 0;
+			font-size: clamp(0.875rem, 5cqw, 1.5rem);
+			line-height: 1.2;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	&__status {
+		display: flex;
+		justify-content: center;
+		gap: var(--space-sm);
+		margin: 0;
+		padding: 0;
+		list-style: none;
+		font-family: var(--font-mono);
+		font-size: var(--font-size-sm);
+
+		li {
+			padding: var(--space-xs) var(--space-sm);
+			border: 1px solid var(--color-border);
+			border-radius: var(--radius);
+		}
+
+		span {
+			margin-right: var(--space-xs);
+			color: var(--color-text-muted);
+			text-transform: uppercase;
+		}
+
+		&--alarm {
+			border-color: var(--color-danger);
+			color: var(--color-danger);
+		}
+	}
+}
