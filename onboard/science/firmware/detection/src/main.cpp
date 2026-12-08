@@ -19,6 +19,7 @@ void setup() {
   stepper_a.begin();
   stepper_b.begin();
   led.begin();
+
   led.set_light();
   Serial.println(F("Initializing EQUCAN"));
   static EQUCAN equcan;
@@ -34,12 +35,12 @@ void setup() {
       case BoardConfig::DetectionHeightDeviceId:
         Serial.println(F("Detection Height"));
         Serial.println(nums[0]);
-        stepper_a.set_steps(nums[0]);
+        stepper_a.move_steps(nums[0]);
         break;
       case BoardConfig::DetectionLateralDeviceId:
         Serial.println(F("Detection Lateral"));
         Serial.println(nums[0]);
-        stepper_b.set_steps(nums[0]);
+        stepper_b.move_steps(nums[0]);
         break;
     }
   };

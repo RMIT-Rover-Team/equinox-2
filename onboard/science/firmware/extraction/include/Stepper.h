@@ -27,7 +27,7 @@ public:
   void begin();                     // configure pins; call once from setup()
   void tick();                      // call every loop(); steps when one is due
 
-  void set_steps(int16_t target);   // absolute target position, in microsteps
+  void move_steps(int16_t steps);   // relative move in command units (see microsteps_per_unit); adds to any move in progress
   void stop();                      // finish the current pulse, then hold
 
   int32_t position() const { return position_; }

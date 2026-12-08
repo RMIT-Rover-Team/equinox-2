@@ -39,7 +39,7 @@ void setup() {
       case BoardConfig::DrillHeightDeviceId:
         Serial.println(F("Drill Height"));
         Serial.println(nums[0]);
-        drill_stepper.set_steps(nums[0]);
+        drill_stepper.move_steps(nums[0]);
         break;
     }
   };

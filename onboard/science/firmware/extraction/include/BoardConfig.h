@@ -28,6 +28,7 @@ struct StepperConfig {
   uint16_t step_half_period_us;    // half of one step period; lower = faster
   uint8_t dir_toward_a;            // DIR level that moves toward limit switch A
   uint8_t dir_toward_b;            // DIR level that moves toward limit switch B
+  uint8_t microsteps_per_unit;    //
 };
 
 struct HeaterPins {
@@ -68,10 +69,11 @@ constexpr AxisPins DrillHeightAxis{
 // Thermostat is ADC7
 
 constexpr StepperConfig DrillHeightConfig{
-    .micro_mode          = 1,
-    .step_half_period_us = 300,  // 1000 steps/s
+    .micro_mode          = 1,    // take full steps
+    .step_half_period_us = 200,  // 1000 steps/s
     .dir_toward_a        = LOW,
     .dir_toward_b        = HIGH,
+    .microsteps_per_unit = 4,
 };
 
 constexpr HeaterPins HeaterPins{

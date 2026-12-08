@@ -1,19 +1,6 @@
+
 #include <Stepper.h>
 
-#if STEPPER_DEBUG
-#define DBG(...) do { log_prefix(); __VA_ARGS__; } while (0)
-void Stepper::log_prefix() const {
-  Serial.print(F("[S"));
-  Serial.print(pins_.stepper.step);
-  Serial.print(F("] "));
-}
-#else
-#define DBG(...) do {} while (0)
-#endif
-
-
-// True only if the switch reads pressed (HIGH) on 3 reads in a row, to reject
-// noise and bounce. Returns immediately when the switch isn't pressed.
 bool Stepper::limit_pressed(uint8_t pin) {
   for (uint8_t i = 0; i < 3; i++) {
     if (digitalRead(pin) == LOW) return false;
@@ -29,37 +16,26 @@ void Stepper::begin() {
   pinMode(pins_.stepper.step, OUTPUT);
   pinMode(pins_.stepper.dir, OUTPUT);
 
-  // MS1/MS2 are driven by the ATmega on this board. Both LOW = 1/8 microstepping.
   pinMode(pins_.stepper.ms1, OUTPUT);
   pinMode(pins_.stepper.ms2, OUTPUT);
   digitalWrite(pins_.stepper.ms1, LOW);
   digitalWrite(pins_.stepper.ms2, LOW);
 
-  // Plain inputs: INPUT also leaves the internal pull-up off (the board has
-  // external 10k pull-ups).
   pinMode(pins_.limit, INPUT);
-
-  DBG(Serial.print(F("begin: step=")); Serial.print(pins_.stepper.step);
-      Serial.print(F(" dir=")); Serial.print(pins_.stepper.dir);
-      Serial.print(F(" limit pin=")); Serial.print(pins_.limit);
-      Serial.print(F(" limit pressed=")); Serial.println(at_limit()));
 }
 
-void Stepper::set_steps(int16_t target) {
-  DBG(Serial.print(F("set_steps: target ")); Serial.print(target);
-      Serial.print(F(" (was ")); Serial.print(target_);
-      Serial.print(F(", position ")); Serial.print(position_);
-      Serial.println(F(")")));
-  target_ = target;
+void Stepper::move_steps(int16_t steps) {
+  // Relative to the current target, so a command that arrives mid-move adds
+  // to that move. After a stop (estop or limit switch) the target equals the
+  // position, so the next move starts from where the axis actually is.
+  target_ += steps;
 }
 
 void Stepper::stop() {
-  DBG(Serial.print(F("stop at position ")); Serial.println(position_));
   target_ = position_;
 }
 
 bool Stepper::at_limit() const { return limit_pressed(pins_.limit); }
-
 void Stepper::tick() {
   const uint32_t now = micros();
   if (now - last_edge_us_ < config_.step_half_period_us) return;
@@ -69,22 +45,10 @@ void Stepper::tick() {
     step_high_ = false;
     position_ += direction_;             // count the step once it's complete
     last_edge_us_ = now;
-#if STEPPER_DEBUG
-    if (position_ % 100 == 0) {
-      DBG(Serial.print(F("position ")); Serial.print(position_);
-          Serial.print(F(" / target ")); Serial.println(target_));
-    }
-#endif
     return;
   }
 
   if (position_ == target_) {            // nothing to do
-#if STEPPER_DEBUG
-    if (was_moving_) {
-      was_moving_ = false;
-      DBG(Serial.print(F("reached target ")); Serial.println(position_));
-    }
-#endif
     return;
   }
 
@@ -93,10 +57,6 @@ void Stepper::tick() {
     direction_ = wanted;
     digitalWrite(pins_.stepper.dir,
                  wanted > 0 ? config_.dir_toward_b : config_.dir_toward_a);
-    DBG(Serial.print(F("DIR -> ")); Serial.print(wanted > 0 ? F("towards B") : F("towards A"));
-        Serial.print(F(" (pin ")); Serial.print(pins_.stepper.dir);
-        Serial.print(F(" = ")); Serial.print(wanted > 0 ? config_.dir_toward_b : config_.dir_toward_a);
-        Serial.println(F(")")));
     last_edge_us_ = now;                 // gives DIR a full half period to settle
     return;
   }
@@ -106,25 +66,15 @@ void Stepper::tick() {
   if (at_limit()) {
     if (blocked_direction_ == 0) {
       blocked_direction_ = wanted;
-      DBG(Serial.print(F("limit pressed while moving ")); Serial.println(wanted > 0 ? F("towards B") : F("towards A")));
     }
     if(wanted == blocked_direction_) {
-      DBG(Serial.println(F("blocked by limit switch")));
       stop();
       return;
     }
   } else {
-    if (blocked_direction_ != 0) DBG(Serial.println(F("limit released")));
+    if (blocked_direction_ != 0) Serial.println(F("limit released"));
     blocked_direction_ = 0;
   }
-
-#if STEPPER_DEBUG
-  if (!was_moving_) {
-    was_moving_ = true;
-    DBG(Serial.print(F("start stepping from ")); Serial.print(position_);
-        Serial.print(F(" to ")); Serial.println(target_));
-  }
-#endif
 
   digitalWrite(pins_.stepper.step, HIGH);  // rising edge: the driver takes a microstep
   step_high_ = true;

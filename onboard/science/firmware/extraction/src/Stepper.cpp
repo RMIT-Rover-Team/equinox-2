@@ -43,12 +43,15 @@ void Stepper::begin() {
       Serial.print(F(" limit pressed=")); Serial.println(at_limit()));
 }
 
-void Stepper::set_steps(int16_t target) {
-  DBG(Serial.print(F("set_steps: target ")); Serial.print(target);
-      Serial.print(F(" (was ")); Serial.print(target_);
-      Serial.print(F(", position ")); Serial.print(position_);
+void Stepper::move_steps(int16_t steps) {
+  // Relative to the current target, so a command that arrives mid-move adds
+  // to that move. After a stop (estop or limit switch) the target equals the
+  // position, so the next move starts from where the axis actually is.
+  target_ += static_cast<int32_t>(steps) * config_.microsteps_per_unit;
+  DBG(Serial.print(F("move_steps: ")); Serial.print(steps);
+      Serial.print(F(" -> target ")); Serial.print(target_);
+      Serial.print(F(" (position ")); Serial.print(position_);
       Serial.println(F(")")));
-  target_ = target;
 }
 
 void Stepper::stop() {

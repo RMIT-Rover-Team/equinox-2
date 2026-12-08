@@ -17,9 +17,7 @@ void Led::set_light() {
   pixels_.show();
 }
 
-/**
- * @brief sets color
- */
+
 void Led::set_light_quadrant(uint8_t quadrant) {
   pixels_.clear();
    pixels_.fill(pixels_.Color(255, 255, 255), quadrant * 3, 3);  // 3 LEDs from quadrant*3
