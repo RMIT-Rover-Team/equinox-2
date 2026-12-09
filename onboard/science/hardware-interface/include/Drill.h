@@ -12,7 +12,7 @@
 #include <common/VelocityActuator.h>
 
 constexpr double DRILL_HEIGHT_MOTOR_RATIO = 1.0;
-constexpr int16_t DRILL_RUNNING_RPM = 5000; // Confirm with engineering
+constexpr int16_t DRILL_RUNNING_RPM = -100; // Confirm with engineering
 
 struct Drill {
     VelocityActuator height_actuator_;
