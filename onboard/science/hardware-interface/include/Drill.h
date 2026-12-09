@@ -17,6 +17,6 @@ constexpr int16_t DRILL_RUNNING_RPM = 5000; // Confirm with engineering
 struct Drill {
     VelocityActuator height_actuator_;
     DrillMotor drill_motor_;
-    Drill(CanAddress height_addr, CanAddress drill_addr, RoverCanMaster& m);
+    Drill(CanAddress height_addr, const char* drillInterface, RoverCanMaster& m);
     ~Drill();
 };

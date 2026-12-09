@@ -11,6 +11,7 @@
 #include "Heater.h"
 #include "Drill.h"
 #include "Microscope.h"
+#include "DrillMotor.h"
 
 class Science {
 private:
@@ -20,7 +21,8 @@ public:
     Microscope microscope;
     Heater heater;
 
-    Science(RoverCanMaster &can_master);
+
+    Science(RoverCanMaster &can_master, const char* drillCanInterface);
     ~Science();
 
     void estop();

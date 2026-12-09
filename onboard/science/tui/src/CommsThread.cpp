@@ -1,10 +1,10 @@
 #include "CommsThread.h"
 
 
-CommsThread::CommsThread(const char *can_interface)
+CommsThread::CommsThread(const char *can_interface, const char* drillCanInterface)
     : can_bus(can_interface)
     , can_master(can_bus)
-    , payload(can_master) {}
+    , payload(can_master, drillCanInterface) {}
 CommsThread::~CommsThread() {
     stop();
 }

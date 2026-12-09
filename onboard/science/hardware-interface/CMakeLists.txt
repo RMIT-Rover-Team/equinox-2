@@ -28,6 +28,7 @@ add_library(ScienceHardwareInterface STATIC
     src/Heater.cpp
     src/Microscope.cpp
     src/Science.cpp
+    src/odrive_controllers.cpp
 )
 
 target_compile_features(ScienceHardwareInterface PUBLIC cxx_std_23)

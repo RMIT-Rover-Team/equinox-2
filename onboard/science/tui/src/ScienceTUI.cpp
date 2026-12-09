@@ -26,7 +26,11 @@ int main() {
     std::string can_interface;
     std::cin >> can_interface;
 
-    CommsThread worker(can_interface.c_str());
+    std::cout << "Enter name of drill CAN interface: ";
+    std::string drillCanInterface;
+    std::cin >> drillCanInterface;
+
+    CommsThread worker(can_interface.c_str(), drillCanInterface.c_str());
     worker.start();
     print_controls();
 
