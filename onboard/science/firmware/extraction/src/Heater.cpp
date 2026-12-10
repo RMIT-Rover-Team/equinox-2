@@ -1,5 +1,3 @@
-#pragma once
-
 #include <Arduino.h>
 #include <Heater.h>
 
@@ -10,15 +8,28 @@ void Heater::begin() {
   pinMode(pins_.b, OUTPUT);
 }
 
-void Heater::set_status(bool heater_status) {
-  Serial.println("heater status");
-  Serial.println(heater_status);
+void Heater::write(bool on) {
+  if (on == output_on_) return;
+  output_on_ = on;
+  digitalWrite(pins_.a, on ? HIGH : LOW);
+  digitalWrite(pins_.b, on ? HIGH : LOW);
+}
 
-  digitalWrite(pins_.a, heater_status);
-  digitalWrite(pins_.b, heater_status);
+void Heater::set_enabled(bool on) {
+  // if (on && !enabled_) {
+  //   pid_.set(0);
+  //   last_pid_ms_ = millis();
+  // }
+  // enabled_ = on;
+  // if (!on) write(false);
+}
+
+void Heater::tick(float temp_c) {
+  const uint32_t now = millis();
 }
 
 void Heater::stop() {
-  digitalWrite(pins_.a, LOW);
-  digitalWrite(pins_.b, LOW);
+  enabled_ = false;
+  duty_ = 0;
+  write(false);
 }

@@ -77,8 +77,8 @@ constexpr StepperConfig DrillHeightConfig{
 };
 
 constexpr HeaterPins HeaterPins{
-  .a = PD3,
-  .b = PD4
+  .a = PIN_PD3,
+  .b = PIN_PD4
 };
 
 constexpr uint8_t DrillHeightDeviceId = 0x0;

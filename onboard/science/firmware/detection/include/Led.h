@@ -4,8 +4,8 @@
 
 namespace {
   constexpr uint16_t NumPixels = 12;
-  constexpr uint8_t Pin = PIN_PD0;
-  constexpr uint8_t Brightness = 255;
+  constexpr uint8_t Pin = PIN_PD6;
+  constexpr uint8_t Brightness = 50;
 
 }  // namespace
 

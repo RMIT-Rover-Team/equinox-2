@@ -49,7 +49,7 @@ void setup() {
       case BoardConfig::HeaterDeviceId:
         Serial.println(F("Heater"));
         Serial.println(nums[0]);
-        heater.set_status(nums[0]);
+        heater.write(nums[0]);
         break;
     }
   };

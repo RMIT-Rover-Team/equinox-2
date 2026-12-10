@@ -14,7 +14,7 @@ Led led;
 }  // namespace
 
 void setup() {
-  Serial.begin(9600);
+  // Serial.begin(9600);
 
   stepper_a.begin();
   stepper_b.begin();
