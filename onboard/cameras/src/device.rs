@@ -84,6 +84,10 @@ impl DeviceCatalog {
             .ok_or_else(|| CamError::DeviceNotFound("device is not registered".into()))
     }
 
+    pub fn id_for_key(&self, key: &str) -> Option<CameraId> {
+        self.devices.keys().find(|id| id.as_str() == key).cloned()
+    }
+
     pub fn get(&self, id: &CameraId) -> Option<&CameraHardware> {
         self.devices.get(id)
     }

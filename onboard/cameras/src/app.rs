@@ -101,7 +101,10 @@ impl CameraApp {
                     return Ok(());
                 }
 
-                if !Self::supports_mjpeg(&device) && !Self::is_raw_usb_camera(&device) {
+                if !Self::supports_mjpeg(&device)
+                    && !Self::is_usb_camera_offering(&device, "video/x-raw")
+                    && !Self::is_usb_camera_offering(&device, "video/x-h264")
+                {
                     log::debug!(
                         "Skipping non-MJPEG, non-USB video device: {} ({})",
                         device.display_name(),
@@ -110,13 +113,34 @@ impl CameraApp {
                     return Ok(());
                 }
 
-                // The same camera can be reported more than once (for example
-                // by another device provider); keep the first registration.
-                let id = match self.catalog.add(device) {
+                // The same camera can be reported more than once: some USB
+                // cameras offer H.264 on a second video node, and both nodes
+                // share a USB port. Keep the first, unless only the new one
+                // offers H.264, which is cheaper to stream.
+                let id = match self.catalog.add(device.clone()) {
                     Ok(id) => id,
-                    Err(CamError::DuplicateDevice(id)) => {
-                        log::debug!("Skipping duplicate report of camera {id}");
-                        return Ok(());
+                    Err(CamError::DuplicateDevice(key)) => {
+                        let existing = self.catalog.id_for_key(&key);
+                        let existing_has_h264 = existing
+                            .as_ref()
+                            .and_then(|id| self.catalog.get(id))
+                            .is_some_and(|hardware| {
+                                RoverMediaPipeline::uses_camera_h264(&hardware.caps)
+                            });
+                        let new_has_h264 = device
+                            .caps()
+                            .is_some_and(|caps| RoverMediaPipeline::uses_camera_h264(&caps));
+
+                        let Some(existing) = existing.filter(|_| new_has_h264 && !existing_has_h264)
+                        else {
+                            log::debug!("Skipping duplicate report of camera {key}");
+                            return Ok(());
+                        };
+
+                        log::info!("Switching camera {key} to its H.264 video node");
+                        self.media.remove_camera(&existing)?;
+                        self.catalog.remove(&existing);
+                        self.catalog.add(device)?
                     }
                     Err(error) => return Err(error),
                 };
@@ -190,21 +214,25 @@ impl CameraApp {
             .is_some_and(|caps| caps.can_intersect(&mjpeg_caps))
     }
 
-    /// A USB (UVC) webcam that only offers raw YUYV. The driver check matters:
-    /// the Pi's own ISP nodes also advertise raw video but are not cameras.
-    fn is_raw_usb_camera(device: &gst::Device) -> bool {
+    /// A USB (UVC) webcam offering the given media type (raw YUYV is
+    /// `video/x-raw`). The driver check matters: the Pi's own ISP and codec
+    /// nodes also advertise raw video and H.264 but are not cameras.
+    fn is_usb_camera_offering(device: &gst::Device, media_type: &str) -> bool {
         let is_uvc = device
             .properties()
             .and_then(|properties| properties.get::<String>("v4l2.device.driver").ok())
             .is_some_and(|driver| driver == "uvcvideo");
-        let yuyv_caps = gst::Caps::builder("video/x-raw")
-            .field("format", "YUY2")
-            .build();
 
-        is_uvc
-            && device
-                .caps()
-                .is_some_and(|caps| caps.can_intersect(&yuyv_caps))
+        is_uvc && device.caps().is_some_and(|caps| Self::offers(&caps, media_type))
+    }
+
+    fn offers(caps: &gst::Caps, media_type: &str) -> bool {
+        let wanted = if media_type == "video/x-raw" {
+            gst::Caps::builder(media_type).field("format", "YUY2").build()
+        } else {
+            gst::Caps::builder(media_type).build()
+        };
+        caps.can_intersect(&wanted)
     }
 
     fn handle_media_event(&mut self, event: MediaEvent) -> Result<(), CamError> {

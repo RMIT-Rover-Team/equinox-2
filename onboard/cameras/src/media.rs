@@ -75,6 +75,14 @@ impl PublisherRecoveryState {
     }
 }
 
+/// What a USB camera sends over USB.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+enum CaptureFormat {
+    H264,
+    Mjpeg,
+    Raw,
+}
+
 struct CameraBranch {
     bin: gst::Bin,
     capsfilter: gst::Element,
@@ -397,9 +405,9 @@ impl RoverMediaPipeline {
     }
 
     fn build_webrtc(id: &CameraId, hardware: &CameraHardware) -> Result<CameraBranch, CamError> {
-        let (default_caps, is_mjpeg) = Self::pick_default_caps(&hardware.caps).ok_or_else(|| {
+        let (default_caps, format) = Self::pick_default_caps(&hardware.caps).ok_or_else(|| {
             CamError::UnsupportedCaps(format!(
-                "camera {} supports neither 640x480 MJPEG@30 nor 640x480 YUYV",
+                "camera {} supports none of H.264, 640x480 MJPEG@30 or 640x480 YUYV",
                 id.as_str()
             ))
         })?;
@@ -437,22 +445,29 @@ impl RoverMediaPipeline {
             .property_from_str("leaky", "downstream")
             .build()
             .map_err(|_| CamError::ElementCreationFailed("failed to create queue".into()))?;
-        // Only MJPEG needs decoding; raw YUYV goes straight to videoconvert.
-        let decoder = if is_mjpeg {
-            Some(
-                gst::ElementFactory::make("jpegdec")
+        // H.264 from the camera is forwarded as-is. MJPEG and raw YUYV are
+        // encoded on the Pi; only MJPEG needs decoding first.
+        let mut converters = Vec::new();
+        if format != CaptureFormat::H264 {
+            if format == CaptureFormat::Mjpeg {
+                converters.push(
+                    gst::ElementFactory::make("jpegdec")
+                        .build()
+                        .map_err(|_| CamError::ElementCreationFailed("failed to create jpegdec".into()))?,
+                );
+            }
+            converters.push(
+                gst::ElementFactory::make("videoconvert")
                     .build()
-                    .map_err(|_| CamError::ElementCreationFailed("failed to create jpegdec".into()))?,
-            )
-        } else {
-            None
-        };
-        let videoconvert = gst::ElementFactory::make("videoconvert")
-            .build()
-            .map_err(|_| CamError::ElementCreationFailed("failed to create videoconvert".into()))?;
-        let encoder = Self::build_h264_encoder()?;
+                    .map_err(|_| CamError::ElementCreationFailed("failed to create videoconvert".into()))?,
+            );
+            converters.extend(Self::build_h264_encoder()?);
+        }
 
+        // Resend SPS/PPS with every keyframe so viewers that join late can
+        // start decoding; camera encoders do not always repeat them.
         let h264parse = gst::ElementFactory::make("h264parse")
+            .property("config-interval", -1i32)
             .build()
             .map_err(|_| CamError::ElementCreationFailed("failed to make h264 parse".into()))?;
 
@@ -461,9 +476,7 @@ impl RoverMediaPipeline {
             .map_err(|_| CamError::ElementCreationFailed("failed to make valve".into()))?;
 
         let mut elements = vec![&source, &capsfilter, &queue];
-        elements.extend(&decoder);
-        elements.push(&videoconvert);
-        elements.extend(&encoder);
+        elements.extend(&converters);
         elements.extend([&h264parse, &valve]);
 
         let bin = Self::build_source_bin(&elements)?;
@@ -477,11 +490,24 @@ impl RoverMediaPipeline {
         })
     }
 
-    /// MJPEG 640x480@30 if the camera has it, else raw YUYV 640x480, at
-    /// 15 fps when offered. Raw is uncompressed (~74 Mbit/s at 15 fps) and USB
-    /// 2.0 cameras share one 480 Mbit/s bus, so the lower rate is preferred;
-    /// many webcams only offer 30 fps at 640x480, so any rate is accepted.
-    fn pick_default_caps(supported: &gst::Caps) -> Option<(gst::Caps, bool)> {
+    /// Whether a camera with these caps would stream its own H.264.
+    pub fn uses_camera_h264(caps: &gst::Caps) -> bool {
+        matches!(Self::pick_default_caps(caps), Some((_, CaptureFormat::H264)))
+    }
+
+    /// Picks the cheapest format the camera offers. H.264 from the camera
+    /// needs no work on the Pi and little USB bandwidth, so it comes first.
+    /// Then MJPEG 640x480@30, then raw YUYV 640x480, at 15 fps when offered.
+    /// Raw is uncompressed (~74 Mbit/s at 15 fps) and USB 2.0 cameras share
+    /// one 480 Mbit/s bus, so the lower rate is preferred; many webcams only
+    /// offer 30 fps at 640x480, so any rate is accepted.
+    fn pick_default_caps(supported: &gst::Caps) -> Option<(gst::Caps, CaptureFormat)> {
+        let h264 = |width: i32, height: i32| {
+            gst::Caps::builder("video/x-h264")
+                .field("width", width)
+                .field("height", height)
+                .build()
+        };
         let mjpeg = gst::Caps::builder("image/jpeg")
             .field("width", 640i32)
             .field("height", 480i32)
@@ -499,7 +525,13 @@ impl RoverMediaPipeline {
             .field("framerate", gst::Fraction::new(15, 1))
             .build();
 
-        [(mjpeg, true), (yuyv_15, false), (yuyv_any_rate, false)]
+        [
+            (h264(640, 480), CaptureFormat::H264),
+            (h264(1280, 720), CaptureFormat::H264),
+            (mjpeg, CaptureFormat::Mjpeg),
+            (yuyv_15, CaptureFormat::Raw),
+            (yuyv_any_rate, CaptureFormat::Raw),
+        ]
             .into_iter()
             .find(|(caps, _)| supported.can_intersect(caps))
     }
