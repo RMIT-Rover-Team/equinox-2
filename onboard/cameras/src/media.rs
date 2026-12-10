@@ -399,7 +399,7 @@ impl RoverMediaPipeline {
     fn build_webrtc(id: &CameraId, hardware: &CameraHardware) -> Result<CameraBranch, CamError> {
         let (default_caps, is_mjpeg) = Self::pick_default_caps(&hardware.caps).ok_or_else(|| {
             CamError::UnsupportedCaps(format!(
-                "camera {} supports neither 640x480 MJPEG@30 nor 640x480 YUYV@15",
+                "camera {} supports neither 640x480 MJPEG@30 nor 640x480 YUYV",
                 id.as_str()
             ))
         })?;
@@ -477,23 +477,29 @@ impl RoverMediaPipeline {
         })
     }
 
-    /// MJPEG 640x480@30 if the camera has it, else raw YUYV 640x480@15.
-    /// Raw is uncompressed (~74 Mbit/s at 15 fps) and USB 2.0 cameras share
-    /// one 480 Mbit/s bus, so it runs at half the frame rate.
+    /// MJPEG 640x480@30 if the camera has it, else raw YUYV 640x480, at
+    /// 15 fps when offered. Raw is uncompressed (~74 Mbit/s at 15 fps) and USB
+    /// 2.0 cameras share one 480 Mbit/s bus, so the lower rate is preferred;
+    /// many webcams only offer 30 fps at 640x480, so any rate is accepted.
     fn pick_default_caps(supported: &gst::Caps) -> Option<(gst::Caps, bool)> {
         let mjpeg = gst::Caps::builder("image/jpeg")
             .field("width", 640i32)
             .field("height", 480i32)
             .field("framerate", gst::Fraction::new(30, 1))
             .build();
-        let yuyv = gst::Caps::builder("video/x-raw")
+        let yuyv_any_rate = gst::Caps::builder("video/x-raw")
+            .field("format", "YUY2")
+            .field("width", 640i32)
+            .field("height", 480i32)
+            .build();
+        let yuyv_15 = gst::Caps::builder("video/x-raw")
             .field("format", "YUY2")
             .field("width", 640i32)
             .field("height", 480i32)
             .field("framerate", gst::Fraction::new(15, 1))
             .build();
 
-        [(mjpeg, true), (yuyv, false)]
+        [(mjpeg, true), (yuyv_15, false), (yuyv_any_rate, false)]
             .into_iter()
             .find(|(caps, _)| supported.can_intersect(caps))
     }
