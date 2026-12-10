@@ -87,6 +87,6 @@ async def token():
     )
 
     return {
-        "server_url": "ws://127.0.0.1:7880",
+        "server_url": "ws://192.168.0.2:7880",
         "participant_token": token,
     }
