@@ -1057,7 +1057,11 @@ impl RoverMediaPipeline {
     }
 
     fn build_livekit_sink(config: &LiveKitConfig) -> Result<gst::Element, CamError> {
+        // The rover network has no internet, so the default public STUN server
+        // (stun.l.google.com) cannot be resolved. STUN is not needed on a LAN:
+        // the rover and basestation reach each other by their local addresses.
         let sink = gst::ElementFactory::make("livekitwebrtcsink")
+            .property("stun-server", None::<String>)
             .build()
             .map_err(|_| {
                 CamError::ElementCreationFailed("failed to create livekitwebrtcsink".into())
