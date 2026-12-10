@@ -438,13 +438,25 @@ impl RoverMediaPipeline {
             .build()
             .map_err(|_| CamError::ElementCreationFailed("failed to create capsfilter".into()))?;
 
-        let queue = gst::ElementFactory::make("queue")
-            .property("max-size-buffers", 2u32)
-            .property("max-size-bytes", 0u32)
-            .property("max-size-time", 0u64)
-            .property_from_str("leaky", "downstream")
-            .build()
-            .map_err(|_| CamError::ElementCreationFailed("failed to create queue".into()))?;
+        // MJPEG and raw frames stand alone, so a tiny leaky queue drops stale
+        // ones to keep latency low. H.264 frames depend on earlier ones:
+        // dropping any corrupts the picture until the next keyframe, so for
+        // H.264 never drop, and allow up to 500 ms to ride out brief stalls.
+        let queue = if format == CaptureFormat::H264 {
+            gst::ElementFactory::make("queue")
+                .property("max-size-buffers", 0u32)
+                .property("max-size-bytes", 0u32)
+                .property("max-size-time", 500_000_000u64)
+                .build()
+        } else {
+            gst::ElementFactory::make("queue")
+                .property("max-size-buffers", 2u32)
+                .property("max-size-bytes", 0u32)
+                .property("max-size-time", 0u64)
+                .property_from_str("leaky", "downstream")
+                .build()
+        }
+        .map_err(|_| CamError::ElementCreationFailed("failed to create queue".into()))?;
         // H.264 from the camera is forwarded as-is. MJPEG and raw YUYV are
         // encoded on the Pi; only MJPEG needs decoding first.
         let mut converters = Vec::new();
@@ -502,11 +514,16 @@ impl RoverMediaPipeline {
     /// one 480 Mbit/s bus, so the lower rate is preferred; many webcams only
     /// offer 30 fps at 640x480, so any rate is accepted.
     fn pick_default_caps(supported: &gst::Caps) -> Option<(gst::Caps, CaptureFormat)> {
-        let h264 = |width: i32, height: i32| {
-            gst::Caps::builder("video/x-h264")
+        // Ask for 30 fps where offered; left open, the camera may settle on
+        // a lower rate and look choppy.
+        let h264 = |width: i32, height: i32, fps: Option<i32>| {
+            let builder = gst::Caps::builder("video/x-h264")
                 .field("width", width)
-                .field("height", height)
-                .build()
+                .field("height", height);
+            match fps {
+                Some(fps) => builder.field("framerate", gst::Fraction::new(fps, 1)).build(),
+                None => builder.build(),
+            }
         };
         let mjpeg = gst::Caps::builder("image/jpeg")
             .field("width", 640i32)
@@ -526,8 +543,10 @@ impl RoverMediaPipeline {
             .build();
 
         [
-            (h264(640, 480), CaptureFormat::H264),
-            (h264(1280, 720), CaptureFormat::H264),
+            (h264(640, 480, Some(30)), CaptureFormat::H264),
+            (h264(640, 480, None), CaptureFormat::H264),
+            (h264(1280, 720, Some(30)), CaptureFormat::H264),
+            (h264(1280, 720, None), CaptureFormat::H264),
             (mjpeg, CaptureFormat::Mjpeg),
             (yuyv_15, CaptureFormat::Raw),
             (yuyv_any_rate, CaptureFormat::Raw),
