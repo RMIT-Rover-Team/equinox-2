@@ -37,7 +37,6 @@ impl DeviceCatalog {
         }
     }
 
-    // TODO: check cameras with same model have different device.serial values
     pub fn add(&mut self, device: gst::Device) -> Result<CameraId, CamError> {
         let properties = device
             .properties()
@@ -47,13 +46,12 @@ impl DeviceCatalog {
             .get::<String>("device.path")
             .map_err(|_| CamError::PropertyNotFound("device.path".into()))?;
 
-        // Some UVC cameras do not report a serial or bus identifier through
-        // GStreamer. The V4L2 path is still sufficient to keep their branch
-        // stable for the process lifetime and to handle remove events.
+        // Key cameras by the USB port they are plugged into. Serials are not
+        // unique: cheap webcams of the same model often share one. Fall back
+        // to the V4L2 path if no port identifier is reported.
         let identity = properties
-            .get::<String>("device.serial")
+            .get::<String>("v4l2.device.bus_info")
             .or_else(|_| properties.get::<String>("device.bus_path"))
-            .or_else(|_| properties.get::<String>("v4l2.device.bus_info"))
             .unwrap_or_else(|_| path.clone());
 
         let caps = device

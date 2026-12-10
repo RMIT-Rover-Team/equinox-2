@@ -110,7 +110,16 @@ impl CameraApp {
                     return Ok(());
                 }
 
-                let id = self.catalog.add(device)?;
+                // The same camera can be reported more than once (for example
+                // by another device provider); keep the first registration.
+                let id = match self.catalog.add(device) {
+                    Ok(id) => id,
+                    Err(CamError::DuplicateDevice(id)) => {
+                        log::debug!("Skipping duplicate report of camera {id}");
+                        return Ok(());
+                    }
+                    Err(error) => return Err(error),
+                };
 
                 let media_result = self
                     .catalog
