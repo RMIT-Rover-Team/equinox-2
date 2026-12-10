@@ -397,18 +397,13 @@ impl RoverMediaPipeline {
     }
 
     fn build_webrtc(id: &CameraId, hardware: &CameraHardware) -> Result<CameraBranch, CamError> {
-        let default_caps = gst::Caps::builder("image/jpeg")
-            .field("width", 640i32)
-            .field("height", 480i32)
-            .field("framerate", gst::Fraction::new(30, 1))
-            .build();
-
-        if !hardware.caps.can_intersect(&default_caps) {
-            return Err(CamError::UnsupportedCaps(format!(
-                "camera {} does not support the default caps {default_caps}",
+        let (default_caps, is_mjpeg) = Self::pick_default_caps(&hardware.caps).ok_or_else(|| {
+            CamError::UnsupportedCaps(format!(
+                "camera {} supports neither 640x480 MJPEG@30 nor 640x480 YUYV@15",
                 id.as_str()
-            )));
-        }
+            ))
+        })?;
+        log::info!("Camera {} will use {default_caps}", hardware.name);
 
         let source = hardware
             .device
@@ -442,9 +437,16 @@ impl RoverMediaPipeline {
             .property_from_str("leaky", "downstream")
             .build()
             .map_err(|_| CamError::ElementCreationFailed("failed to create queue".into()))?;
-        let decoder = gst::ElementFactory::make("jpegdec")
-            .build()
-            .map_err(|_| CamError::ElementCreationFailed("failed to create jpegdec".into()))?;
+        // Only MJPEG needs decoding; raw YUYV goes straight to videoconvert.
+        let decoder = if is_mjpeg {
+            Some(
+                gst::ElementFactory::make("jpegdec")
+                    .build()
+                    .map_err(|_| CamError::ElementCreationFailed("failed to create jpegdec".into()))?,
+            )
+        } else {
+            None
+        };
         let videoconvert = gst::ElementFactory::make("videoconvert")
             .build()
             .map_err(|_| CamError::ElementCreationFailed("failed to create videoconvert".into()))?;
@@ -458,7 +460,9 @@ impl RoverMediaPipeline {
             .build()
             .map_err(|_| CamError::ElementCreationFailed("failed to make valve".into()))?;
 
-        let mut elements = vec![&source, &capsfilter, &queue, &decoder, &videoconvert];
+        let mut elements = vec![&source, &capsfilter, &queue];
+        elements.extend(&decoder);
+        elements.push(&videoconvert);
         elements.extend(&encoder);
         elements.extend([&h264parse, &valve]);
 
@@ -471,6 +475,27 @@ impl RoverMediaPipeline {
             supported_caps: hardware.caps.clone(),
             valve,
         })
+    }
+
+    /// MJPEG 640x480@30 if the camera has it, else raw YUYV 640x480@15.
+    /// Raw is uncompressed (~74 Mbit/s at 15 fps) and USB 2.0 cameras share
+    /// one 480 Mbit/s bus, so it runs at half the frame rate.
+    fn pick_default_caps(supported: &gst::Caps) -> Option<(gst::Caps, bool)> {
+        let mjpeg = gst::Caps::builder("image/jpeg")
+            .field("width", 640i32)
+            .field("height", 480i32)
+            .field("framerate", gst::Fraction::new(30, 1))
+            .build();
+        let yuyv = gst::Caps::builder("video/x-raw")
+            .field("format", "YUY2")
+            .field("width", 640i32)
+            .field("height", 480i32)
+            .field("framerate", gst::Fraction::new(15, 1))
+            .build();
+
+        [(mjpeg, true), (yuyv, false)]
+            .into_iter()
+            .find(|(caps, _)| supported.can_intersect(caps))
     }
 
     fn build_libcamera_webrtc(device: &gst::Device) -> Result<CameraBranch, CamError> {

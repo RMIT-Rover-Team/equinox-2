@@ -101,9 +101,9 @@ impl CameraApp {
                     return Ok(());
                 }
 
-                if !Self::supports_mjpeg(&device) {
+                if !Self::supports_mjpeg(&device) && !Self::is_raw_usb_camera(&device) {
                     log::debug!(
-                        "Skipping non-MJPEG video device: {} ({})",
+                        "Skipping non-MJPEG, non-USB video device: {} ({})",
                         device.display_name(),
                         device.device_class()
                     );
@@ -179,6 +179,23 @@ impl CameraApp {
         device
             .caps()
             .is_some_and(|caps| caps.can_intersect(&mjpeg_caps))
+    }
+
+    /// A USB (UVC) webcam that only offers raw YUYV. The driver check matters:
+    /// the Pi's own ISP nodes also advertise raw video but are not cameras.
+    fn is_raw_usb_camera(device: &gst::Device) -> bool {
+        let is_uvc = device
+            .properties()
+            .and_then(|properties| properties.get::<String>("v4l2.device.driver").ok())
+            .is_some_and(|driver| driver == "uvcvideo");
+        let yuyv_caps = gst::Caps::builder("video/x-raw")
+            .field("format", "YUY2")
+            .build();
+
+        is_uvc
+            && device
+                .caps()
+                .is_some_and(|caps| caps.can_intersect(&yuyv_caps))
     }
 
     fn handle_media_event(&mut self, event: MediaEvent) -> Result<(), CamError> {
