@@ -1,24 +1,17 @@
 import { useState } from "react";
 import HoldBtn from "../../components/customComponents/HoldBtn";
-import { InstrumentGauge } from "./InstrumentGuage";
 import styles from "./Science.module.scss";
 
-export default function MicroscopeStage() {
+export default function DetectionStage() {
   const [height, setHeight] = useState(0);
   const [lateral, setLateral] = useState(0);
 
   return (
-    <section className={styles.stage} data-stage="Microscope" aria-labelledby="microscope-stage-heading">
+    <section className={styles.stage} data-stage="Detection">
       <header className={styles.stageHeader}>
-        <h3 id="microscope-stage-heading">Microscope Stage</h3>
+        <h3>Detection</h3>
       </header>
       <div className={styles.stageBody}>
-        <InstrumentGauge
-          instrument="microscope"
-          className={styles.controlSection__instrumentGauge}
-          position={100 - height}
-          lateralPercent={lateral}
-        />
         <div className={styles.controls}>
           <div className={styles.readout}>
             <span>Height</span>
