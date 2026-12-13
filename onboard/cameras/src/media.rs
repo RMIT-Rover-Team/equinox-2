@@ -407,7 +407,7 @@ impl RoverMediaPipeline {
     fn build_webrtc(id: &CameraId, hardware: &CameraHardware) -> Result<CameraBranch, CamError> {
         let (default_caps, format) = Self::pick_default_caps(&hardware.caps).ok_or_else(|| {
             CamError::UnsupportedCaps(format!(
-                "camera {} supports none of H.264, 640x480 MJPEG@30 or 320x240 YUYV",
+                "camera {} supports none of H.264, 640x480 MJPEG or 320x240/640x480 YUYV",
                 id.as_str()
             ))
         })?;
@@ -554,10 +554,10 @@ impl RoverMediaPipeline {
 
     /// Picks the cheapest format the camera offers. H.264 from the camera
     /// needs no work on the Pi and little USB bandwidth, so it comes first.
-    /// Then MJPEG 640x480@30, then raw YUYV 320x240, at 15 fps when offered.
-    /// Raw is uncompressed and USB 2.0 cameras share one 480 Mbit/s bus, so
-    /// raw cameras run at 320x240 (~37 Mbit/s at 30 fps, ~18 at 15 fps); the
-    /// lower rate is preferred, but any rate is accepted.
+    /// Then MJPEG 640x480 (30 fps if offered), then raw YUYV 320x240, then
+    /// raw YUYV 640x480 for cameras without 320x240. Raw is uncompressed and
+    /// USB 2.0 cameras share one 480 Mbit/s bus: 320x240@30 is ~37 Mbit/s,
+    /// 640x480@30 ~147.
     fn pick_default_caps(supported: &gst::Caps) -> Option<(gst::Caps, CaptureFormat)> {
         // Ask for 30 fps where offered; left open, the camera may settle on
         // a lower rate and look choppy.
@@ -602,7 +602,7 @@ impl RoverMediaPipeline {
             (mjpeg_30, CaptureFormat::Mjpeg),
             (mjpeg_any, CaptureFormat::Mjpeg),
             (yuyv_320p, CaptureFormat::Raw),
-            (yuyvp_640p, CaptureFormat::Raw),
+            (yuyv_640p, CaptureFormat::Raw),
         ]
             .into_iter()
             .filter(|(_, format)| camera_h264 || *format != CaptureFormat::H264)
