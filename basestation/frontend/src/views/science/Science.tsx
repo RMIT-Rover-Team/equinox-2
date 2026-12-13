@@ -1,6 +1,5 @@
 import styles from "./Science.module.scss";
 import MicroscopeStage from "./MicroscopeStage";
-import MicroscopePreview from "./MicroscopePreview";
 import { InstrumentGauge } from "./InstrumentGuage";
 import { useState } from "react";
 import HoldBtn from "../../components/customComponents/HoldBtn";
@@ -9,11 +8,12 @@ import type { ReceiveScienceStatus } from "../../socket/data/science";
 
 const DRILL_TRAVEL_MM = 500;
 const steps = [1, 10, 100, -1, -10, -100];
+const panelNames = ["Drill", "Microscope", "Temperature"]
 
 function Science() {
   const temperatureC = useSubscriber<ReceiveScienceStatus>("scienceStatus")?.temperatureC;
   const [panel, setPanel] = useState("Drill");
-  const [heatPadOn, setHeatPadOn] = useState(false);
+  const [heater, setHeater] = useState(false);
   const [heightMm, setHeightMm] = useState(0);
   const [speedPercent, setSpeedPercent] = useState(0);
   const [mode, setMode] = useState<"height" | "speed">("height");
@@ -38,40 +38,25 @@ function Science() {
   return (
     <div className={styles.science__container} data-panel={panel}>
       <div className={styles.panelPicker} role="group" aria-label="Science panel">
-        {["Preview", "Drill", "Microscope", "Temperature"].map(name => (
+        {panelNames.map(name => (
           <button key={name} type="button" className={styles.modeButton}
             aria-pressed={panel === name} onClick={() => setPanel(name)}>
             {name}
           </button>
         ))}
       </div>
-      <section className={styles.science__previewSection}>
-        <MicroscopePreview />
-      </section>
       <section className={styles.science__controlSection}>
-        <h2 className={styles.controlSection__heading}>Motion Control</h2>
         <section
           className={styles.stage}
           data-stage="Drill"
           aria-labelledby="drill-heading"
         >
           <header className={styles.stageHeader}>
-            <h3 id="drill-heading">Drill Stage</h3>
+            <h3>Drill Stage</h3>
             <div
               className={styles.modeButtons}
               aria-label="Drill control mode"
             >
-              {(["height", "speed"] as const).map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  className={styles.modeButton}
-                  aria-pressed={mode === option}
-                  onClick={() => setMode(option)}
-                >
-                  {option === "height" ? "Control Height" : "Control Speed"}
-                </button>
-              ))}
             </div>
           </header>
           <div className={styles.stageBody}>
@@ -134,7 +119,7 @@ function Science() {
         <MicroscopeStage />
       </section>
       <section className={styles.science__resultsSection} aria-labelledby="temperature-heading">
-        <h2 id="temperature-heading" className={styles.controlSection__heading}>
+        <h2 className={styles.controlSection__heading}>
           Temperature Control
         </h2>
         <div className={styles.temperaturePanel}>
@@ -142,18 +127,18 @@ function Science() {
             <input
               type="checkbox"
               role="switch"
-              checked={heatPadOn}
-              onChange={(event) => setHeatPadOn(event.currentTarget.checked)}
+              checked={heater}
+              onChange={(event) => setHeater(event.currentTarget.checked)}
             />
             Heat pad
-            <span aria-hidden="true">{heatPadOn ? "On" : "Off"}</span>
+            <span aria-hidden="true">{heater ? "On" : "Off"}</span>
           </label>
           <div className={styles.readout}>
             <span>Current Temperature</span>
             <strong>
               {typeof temperatureC === "number" && Number.isFinite(temperatureC)
                 ? temperatureC.toFixed(1)
-                : "—"} <small>°C</small>
+                : "-"} <small>°C</small>
             </strong>
           </div>
         </div>
