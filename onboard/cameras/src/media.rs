@@ -570,21 +570,24 @@ impl RoverMediaPipeline {
                 None => builder.build(),
             }
         };
-        let mjpeg = gst::Caps::builder("image/jpeg")
+        let mjpeg_30 = gst::Caps::builder("image/jpeg")
             .field("width", 640i32)
             .field("height", 480i32)
             .field("framerate", gst::Fraction::new(30, 1))
             .build();
-        let yuyv_any_rate = gst::Caps::builder("video/x-raw")
+        let mjpeg_any = gst::Caps::builder("image/jpeg")
+            .field("width", 640i32)
+            .field("height", 480i32)
+            .build();
+        let yuyv_320p = gst::Caps::builder("video/x-raw")
             .field("format", "YUY2")
             .field("width", 320i32)
             .field("height", 240i32)
             .build();
-        let yuyv_15 = gst::Caps::builder("video/x-raw")
+        let yuyv_640p = gst::Caps::builder("video/x-raw")
             .field("format", "YUY2")
-            .field("width", 320i32)
-            .field("height", 240i32)
-            .field("framerate", gst::Fraction::new(15, 1))
+            .field("width", 640i32)
+            .field("height", 480i32)
             .build();
 
         // EQ2_CAMERA_H264=0 ignores cameras' own H.264, so they fall back to
@@ -596,9 +599,10 @@ impl RoverMediaPipeline {
             (h264(640, 480, None), CaptureFormat::H264),
             (h264(1280, 720, Some(30)), CaptureFormat::H264),
             (h264(1280, 720, None), CaptureFormat::H264),
-            (mjpeg, CaptureFormat::Mjpeg),
-            (yuyv_15, CaptureFormat::Raw),
-            (yuyv_any_rate, CaptureFormat::Raw),
+            (mjpeg_30, CaptureFormat::Mjpeg),
+            (mjpeg_any, CaptureFormat::Mjpeg),
+            (yuyv_320p, CaptureFormat::Raw),
+            (yuyvp_640p, CaptureFormat::Raw),
         ]
             .into_iter()
             .filter(|(_, format)| camera_h264 || *format != CaptureFormat::H264)
