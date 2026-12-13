@@ -6,6 +6,7 @@ RequestFormat {
     DrillRPM: int
 
     # The temperature
+    Temperature: float
 
 }
 
