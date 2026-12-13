@@ -492,6 +492,7 @@ impl RoverMediaPipeline {
         elements.extend([&h264parse, &valve]);
 
         let bin = Self::build_source_bin(&elements)?;
+        Self::log_output_rate(&h264parse, hardware.name.clone());
         log::info!("Successfully made camera branch for {}", hardware.name);
 
         Ok(CameraBranch {
@@ -500,6 +501,50 @@ impl RoverMediaPipeline {
             supported_caps: hardware.caps.clone(),
             valve,
         })
+    }
+
+    /// Logs the frame rate and keyframe count each camera sends to LiveKit,
+    /// every 5 s. A low rate here means the camera or Pi is slow; a normal
+    /// rate here but a low one in the browser points at WebRTC or the browser.
+    /// No log line at all means no frames are flowing.
+    fn log_output_rate(h264parse: &gst::Element, name: String) {
+        let Some(pad) = h264parse.static_pad("src") else {
+            return;
+        };
+        // The negotiated caps include the H.264 profile. Baseline streams
+        // cannot contain B-frames; main/high ones may, and browsers handle
+        // B-frames in WebRTC poorly.
+        let caps_name = name.clone();
+        pad.add_probe(gst::PadProbeType::EVENT_DOWNSTREAM, move |_, info| {
+            if let Some(gst::PadProbeData::Event(event)) = &info.data
+                && let gst::EventView::Caps(caps) = event.view()
+            {
+                log::info!("Camera {caps_name}: sending {}", caps.caps());
+            }
+            gst::PadProbeReturn::Ok
+        });
+
+        let stats = std::sync::Mutex::new((Instant::now(), 0u32, 0u32));
+        pad.add_probe(gst::PadProbeType::BUFFER, move |_, info| {
+            if let Some(gst::PadProbeData::Buffer(buffer)) = &info.data {
+                let mut stats = stats.lock().unwrap();
+                stats.1 += 1;
+                if !buffer.flags().contains(gst::BufferFlags::DELTA_UNIT) {
+                    stats.2 += 1;
+                }
+                let elapsed = stats.0.elapsed();
+                if elapsed >= Duration::from_secs(5) {
+                    log::info!(
+                        "Camera {name}: sending {:.1} fps, {} keyframes in {:.0}s",
+                        f64::from(stats.1) / elapsed.as_secs_f64(),
+                        stats.2,
+                        elapsed.as_secs_f64()
+                    );
+                    *stats = (Instant::now(), 0, 0);
+                }
+            }
+            gst::PadProbeReturn::Ok
+        });
     }
 
     /// Whether a camera with these caps would stream its own H.264.
@@ -542,6 +587,10 @@ impl RoverMediaPipeline {
             .field("framerate", gst::Fraction::new(15, 1))
             .build();
 
+        // EQ2_CAMERA_H264=0 ignores cameras' own H.264, so they fall back to
+        // MJPEG or YUYV encoded on the Pi. Useful for comparing the two.
+        let camera_h264 = std::env::var("EQ2_CAMERA_H264").map_or(true, |value| value != "0");
+
         [
             (h264(640, 480, Some(30)), CaptureFormat::H264),
             (h264(640, 480, None), CaptureFormat::H264),
@@ -552,6 +601,7 @@ impl RoverMediaPipeline {
             (yuyv_any_rate, CaptureFormat::Raw),
         ]
             .into_iter()
+            .filter(|(_, format)| camera_h264 || *format != CaptureFormat::H264)
             .find(|(caps, _)| supported.can_intersect(caps))
     }
 
@@ -617,6 +667,7 @@ impl RoverMediaPipeline {
         elements.extend(&encoder);
         elements.extend([&h264parse, &valve]);
         let bin = Self::build_source_bin(&elements)?;
+        Self::log_output_rate(&h264parse, device.display_name().to_string());
         log::info!(
             "Successfully made Libcamera branch for {}",
             device.display_name()
@@ -1113,6 +1164,13 @@ impl RoverMediaPipeline {
         // the rover and basestation reach each other by their local addresses.
         let sink = gst::ElementFactory::make("livekitwebrtcsink")
             .property("stun-server", None::<String>)
+            // Every stream reaches the sink already encoded (by the camera or
+            // by our own encoder), so congestion control cannot lower any
+            // bitrate. With GCC on, it only paces packets to its estimate,
+            // capped at max-bitrate (default 8.192 Mbit/s): a camera sending
+            // 9 Mbit/s of H.264 then queues and drops frames (seen as ~0.5 fps
+            // with no packet loss). Send streams at their own bitrate instead.
+            .property_from_str("congestion-control", "disabled")
             .build()
             .map_err(|_| {
                 CamError::ElementCreationFailed("failed to create livekitwebrtcsink".into())
