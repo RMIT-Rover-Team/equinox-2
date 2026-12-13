@@ -407,7 +407,7 @@ impl RoverMediaPipeline {
     fn build_webrtc(id: &CameraId, hardware: &CameraHardware) -> Result<CameraBranch, CamError> {
         let (default_caps, format) = Self::pick_default_caps(&hardware.caps).ok_or_else(|| {
             CamError::UnsupportedCaps(format!(
-                "camera {} supports none of H.264, 640x480 MJPEG@30 or 640x480 YUYV",
+                "camera {} supports none of H.264, 640x480 MJPEG@30 or 320x240 YUYV",
                 id.as_str()
             ))
         })?;
@@ -519,7 +519,7 @@ impl RoverMediaPipeline {
             if let Some(gst::PadProbeData::Event(event)) = &info.data
                 && let gst::EventView::Caps(caps) = event.view()
             {
-                log::info!("Camera {caps_name}: sending {}", caps.caps());
+                log::debug!("Camera {caps_name}: sending {}", caps.caps());
             }
             gst::PadProbeReturn::Ok
         });
@@ -554,10 +554,10 @@ impl RoverMediaPipeline {
 
     /// Picks the cheapest format the camera offers. H.264 from the camera
     /// needs no work on the Pi and little USB bandwidth, so it comes first.
-    /// Then MJPEG 640x480@30, then raw YUYV 640x480, at 15 fps when offered.
-    /// Raw is uncompressed (~74 Mbit/s at 15 fps) and USB 2.0 cameras share
-    /// one 480 Mbit/s bus, so the lower rate is preferred; many webcams only
-    /// offer 30 fps at 640x480, so any rate is accepted.
+    /// Then MJPEG 640x480@30, then raw YUYV 320x240, at 15 fps when offered.
+    /// Raw is uncompressed and USB 2.0 cameras share one 480 Mbit/s bus, so
+    /// raw cameras run at 320x240 (~37 Mbit/s at 30 fps, ~18 at 15 fps); the
+    /// lower rate is preferred, but any rate is accepted.
     fn pick_default_caps(supported: &gst::Caps) -> Option<(gst::Caps, CaptureFormat)> {
         // Ask for 30 fps where offered; left open, the camera may settle on
         // a lower rate and look choppy.
@@ -577,13 +577,13 @@ impl RoverMediaPipeline {
             .build();
         let yuyv_any_rate = gst::Caps::builder("video/x-raw")
             .field("format", "YUY2")
-            .field("width", 640i32)
-            .field("height", 480i32)
+            .field("width", 320i32)
+            .field("height", 240i32)
             .build();
         let yuyv_15 = gst::Caps::builder("video/x-raw")
             .field("format", "YUY2")
-            .field("width", 640i32)
-            .field("height", 480i32)
+            .field("width", 320i32)
+            .field("height", 240i32)
             .field("framerate", gst::Fraction::new(15, 1))
             .build();
 
