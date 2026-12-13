@@ -13,13 +13,11 @@ const panelNames = ["Extraction", "Detection", "Temperature"];
 function Science() {
   const status = useSubscriber<ReceiveScienceStatus>("scienceStatus");
   const temperatureC = status?.Temperature;
-  const heaterState = status?.Heater;
   const drillRPM = status?.DrillRPM;
   const sendScience = usePublisher<SendScienceStatus>("scienceControl");
   const [panel, setPanel] = useState("Extraction");
-  const [heaterRequested, setHeaterRequested] = useState(false);
   // Show what the rover reports once it has reported anything.
-  const heaterOn = heaterState == null ? heaterRequested : heaterState === 1;
+  const [heaterOn, setHeaterOn] = useState(false);
   const [heightMm, setHeightMm] = useState(0);
   const [speedPercent, setSpeedPercent] = useState(0);
   const [speedDraft, setSpeedDraft] = useState<string | null>(null);
@@ -119,7 +117,7 @@ function Science() {
               checked={heaterOn}
               onChange={
                 (event) => {
-                  setHeaterRequested(event.currentTarget.checked);
+                  setHeaterOn(event.currentTarget.checked);
                   sendScience({ Action: "ExtractionHeater", Value: event.currentTarget.checked ? 1 : 0 });
                 }
               }
@@ -141,7 +139,7 @@ function Science() {
         <DetectionPreview />
       </section>*/}
       <section>
-        <span>{heaterState}</span>
+        <span>{heaterOn}</span>
         <span>{drillRPM}</span>
       </section>
     </div>
