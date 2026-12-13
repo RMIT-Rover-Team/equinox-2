@@ -64,7 +64,7 @@ class ScienceProcess(AbstractProcess):
             try:
                 Connection.send(json.dumps(
                     {
-                        "DrillRPM":self.GotDrillRPM,
+                        "DrillRPM":self.GotDrillRPM*-1,
                         "Temperature":self.Temperature,
                         "Heater":self.Heater,
                         "TOF":self.TOF
@@ -84,6 +84,8 @@ class ScienceProcess(AbstractProcess):
                 Action = command["Action"]
                 Value = command["Value"]
 
+                print("Science Control Message: action=",Action,"Value=",Value)
+
                 if Action == "ExtractionHeater":
                     self.Heater = (int(Value) == 1)
                 if Action == "ExtractionRPM":
@@ -99,11 +101,11 @@ class ScienceProcess(AbstractProcess):
                 outgoing = self.scienceChannel.getNewMessageObject()
 
                 outgoing.setChar("Heater",self.Heater.to_bytes(1))
-                outgoing.setInt("DrillSpeed",self.SetDrillRPM)
+                outgoing.setInt("DrillSpeed",self.SetDrillRPM*-1)
                 outgoing.setInt("DrillGantryMove",self.DrillGantryVelocity)
                 outgoing.setInt("DetectionGantryXMove",self.DetectionXGantryVelocity)
                 outgoing.setInt("DetectionGantryYMove",self.DetectionYGantryVelocity)
-                outgoing.setChar("DetectionLight",b'\x00')
+                outgoing.setChar("DetectionLightState",b'\x00')
                 outgoing.setChar("EStop",b'\x00')
 
                 self.scienceChannel.publish(outgoing)

@@ -31,11 +31,12 @@ Processes = {
 }
 
 # Add additionals
-if sys.argv[1] == "excavator":
-    Processes["Excavator"] = (ExcavatorProcess.ExcavatorProcess, {})
+if len(sys.argv) > 1:
+    if sys.argv[1] == "excavator":
+        Processes["Excavator"] = (ExcavatorProcess.ExcavatorProcess, {})
 
-elif sys.argv[1] == "science":
-    Processes["Science"] = (ScienceProcess.ScienceProcess, {})
+    elif sys.argv[1] == "science":
+        Processes["Science"] = (ScienceProcess.ScienceProcess, {})
 
 WHEEL_RADIUS_M = 0.300/2
 WHEEL_TRACK_WIDTH_M = 0.730
