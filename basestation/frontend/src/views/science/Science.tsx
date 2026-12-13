@@ -8,14 +8,18 @@ import type { SendScienceStatus, ReceiveScienceStatus } from "../../socket/data/
 
 const EXTRACTION_TRAVEL_MM = 10000;
 const steps = [1, 10, 100, -1, -10, -100];
-const panelNames = ["Preview", "Extraction", "Detection", "Temperature"];
+const panelNames = ["Extraction", "Detection", "Temperature"];
+
 function Science() {
-  const temperatureC = useSubscriber<ReceiveScienceStatus>("scienceStatus")?.Temperature;
-  const heaterState = useSubscriber<ReceiveScienceStatus>("scienceStatus")?.Heater;
-  const drillRPM = useSubscriber<ReceiveScienceStatus>("scienceStatus")?.DrillRPM;
+  const status = useSubscriber<ReceiveScienceStatus>("scienceStatus");
+  const temperatureC = status?.Temperature;
+  const heaterState = status?.Heater;
+  const drillRPM = status?.DrillRPM;
   const sendScience = usePublisher<SendScienceStatus>("scienceControl");
   const [panel, setPanel] = useState("Extraction");
-  const [heatPadOn, setHeatPadOn] = useState(false);
+  const [heaterRequested, setHeaterRequested] = useState(false);
+  // Show what the rover reports once it has reported anything.
+  const heaterOn = heaterState == null ? heaterRequested : heaterState === 1;
   const [heightMm, setHeightMm] = useState(0);
   const [speedPercent, setSpeedPercent] = useState(0);
   const [speedDraft, setSpeedDraft] = useState<string | null>(null);
@@ -24,7 +28,7 @@ function Science() {
     if (speedDraft != null && speedDraft.trim() !== "") {
       const value = Number(speedDraft);
       if (Number.isFinite(value)) {
-        const clamped = Math.min(100, Math.max(0, value));
+        const clamped = Math.min(100, Math.max(-100, value));
         setSpeedPercent(clamped);
         sendScience({ Action: "ExtractionRPM", Value: clamped });
       }
@@ -33,10 +37,13 @@ function Science() {
   }
 
   function adjust(step: number) {
-    const setValue = setHeightMm;
-    const limit = EXTRACTION_TRAVEL_MM;
-    setValue((current) => Math.min(limit, Math.max(0, current + step)));
+    const next = Math.min(EXTRACTION_TRAVEL_MM, Math.max(0, heightMm + step));
+    if (next === heightMm) return;
+    setHeightMm(next);
+    // Send the move actually made, so the rover and the readout agree at the limits.
+    sendScience({ Action: "ExtractionHeight", Value: next - heightMm });
   }
+
 
   return (
     <div className={styles.science__container} data-panel={panel}>
@@ -69,7 +76,7 @@ function Science() {
                 <span className={styles.speedField}>
                   <input
                     type="number"
-                    min={0}
+                    min={-100}
                     max={100}
                     step="any"
                     inputMode="decimal"
@@ -109,11 +116,16 @@ function Science() {
             <input
               type="checkbox"
               role="switch"
-              checked={heatPadOn}
-              onChange={(event) => setHeatPadOn(event.currentTarget.checked)}
+              checked={heaterOn}
+              onChange={
+                (event) => {
+                  setHeaterRequested(event.currentTarget.checked);
+                  sendScience({ Action: "ExtractionHeater", Value: event.currentTarget.checked ? 1 : 0 });
+                }
+              }
             />
             Heater
-            <span>{heatPadOn ? "On" : "Off"}</span>
+            <span>{heaterOn ? "On" : "Off"}</span>
           </label>
           <div className={styles.readout}>
             <span>Temperature</span>
