@@ -9,6 +9,7 @@ from Processes import ScienceProcess
 from Processes import IMUProcess
 from Processes import HealthProcess
 from Processes import StatusProcess
+from Processes import PDBProcess
 
 # Enter the objects that will be launched
 # Format is: "ProcessName": [ ProcessObject, ArgsDict ]
@@ -27,7 +28,8 @@ Processes = {
     "Drive": (DriveProcess.DriveProcess, {"maxDriveSpeed": 100}),
     "IMU": (IMUProcess.IMUProcess, {}),
     "Health": (HealthProcess.HealthProcess, {}),
-    "Status": (StatusProcess.StatusProcess, {})
+    "Status": (StatusProcess.StatusProcess, {}),
+    "PDB": (PDBProcess.PDBProcess, {})
 }
 
 # Add additionals

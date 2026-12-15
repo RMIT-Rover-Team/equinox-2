@@ -1,0 +1,26 @@
+
+Name: PDBState@$BASESTATION
+Priority: 1
+
+
+RequestFormat {
+    # The Switch States
+    Switch.Current: float[6]
+    Switch.Voltage: float[6]
+    Switch.Power: float[6]
+    Switch.Temp: float[6]
+    Switch.State: char[6]
+
+    # The Buck States - First 2 are Buck0 and 2nd 2 are Buck 1
+    Buck.Current: float[4]
+    Buck.Voltage: float[4]
+    Buck.Power: float[4]
+    Buck.Temp: float[4]
+    Buck.State: char[4]
+}
+
+
+# This is used for transactional communications in the same format as above
+ResponseFormat {
+
+}

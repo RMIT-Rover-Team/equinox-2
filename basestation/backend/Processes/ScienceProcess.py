@@ -123,8 +123,6 @@ class ScienceProcess(AbstractProcess):
             self.SetDrillRPM = msg.getInt("DrillRPM")
             self.Temperature = msg.getFloat("Temperature")
 
-            print("MSG ID = ",self.latestID)
-
             # Update the condition and let connected devices know
             with self.waitCondition:
                 self.latestID += 1
