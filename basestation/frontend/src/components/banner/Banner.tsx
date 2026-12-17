@@ -1,3 +1,5 @@
+import type { HealthReceive } from '../../socket/data/health';
+import { useSubscriber } from '../../socket/useSubscriber';
 import EStop from '../estop/EStop';
 import styles from './Banner.module.scss';
 
@@ -8,10 +10,23 @@ export type InfoBox = {
 
 type BannerProps = {
 	pageName: string;
-	infoBoxes: InfoBox[];
 };
 
-function Banner({ pageName, infoBoxes }: BannerProps) {
+function Banner({ pageName }: BannerProps) {
+ 	const healthData = useSubscriber<HealthReceive>("HealthStatus");
+  const cpu = healthData?.cpu;
+  const host = healthData?.host;
+  const mem = healthData?.mem;
+  const temp = healthData?.temp;
+  const timestamp = healthData?.timestamp;
+
+   const infoBoxes: InfoBox[] = [
+    { label: 'CPU', value: cpu ? cpu.toString() : '--' },
+   	{ label: 'Host', value: host ?host.toString() : '--'  },
+    { label: 'Mem', value: mem ? mem.toString() : '--' },
+    { label: 'Temp', value: temp ? temp.toString() : '--'  },
+    { label: 'Timestamp', value: timestamp ? timestamp.toString() : '--'  },
+  ];
 	return (
 		<header className={styles.banner}>
 			<div
@@ -32,7 +47,8 @@ function Banner({ pageName, infoBoxes }: BannerProps) {
 						className={styles.infoBox}
 					>
 						<p className={styles.infoLabel}>{label}</p>
-						<p className={styles.infoValue}>{value}</p>
+            <p className={styles.infoValue}>{value}</p>
+
 					</div>
 				))}
 			</div>
