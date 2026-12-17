@@ -56,6 +56,38 @@ class genericNetWrapper:
     self.info['LastPacket'] = time.time()
     return GOT
 
+  def exsenddat(self,bindat):
+    # Send an extended frame
+
+    # Now send the data frame by frame
+    c = 0
+    while c < len(bindat):
+      cn = c + 1500
+      if cn > len(bindat):
+        cn = len(bindat)
+      if not self.senddat(bindat[c:cn]):
+        return False
+      c += 1500
+    return True
+
+  def exgetdat(self, maxbuf=1024*1024):
+
+    out = bytearray()
+
+    while len(out) < maxbuf:
+        remaining = maxbuf - len(out)
+
+        d = self.getdat(min(8192, remaining))
+        if not d:
+            return False
+
+        out.extend(d)
+
+    return bytes(out)
+
+    
+
+
     
   def close(self):
     self.conn.close()
@@ -81,5 +113,5 @@ class genericNetWrapper:
       self.SOCK.setsockopt(
           socket.IPPROTO_IP,
           socket.IP_TOS,
-          struct.pack('B', priMap[priority])
+          priMap[priority]
       )

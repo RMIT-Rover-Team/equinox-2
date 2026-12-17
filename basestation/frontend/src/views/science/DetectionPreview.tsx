@@ -1,7 +1,7 @@
 import Cameras from "../../components/cameras/Cameras";
-import styles from "./MicroscopePreview.module.scss";
+import styles from "./DetectionPreview.module.scss";
 
-export default function MicroscopePreview() {
+export default function DetectionPreview() {
   return (
     <div className={styles.panel}>
       <Cameras cameras={["microscope"]} />
