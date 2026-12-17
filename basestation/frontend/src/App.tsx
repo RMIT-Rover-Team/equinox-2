@@ -7,13 +7,16 @@ import CameraRoom from './components/cameras/CameraRoom';
 
 import type { InfoBox } from './components/banner/Banner';
 import Layout from './components/layout/Layout';
-import type { Page } from './types/Pages';
 import Drive from './views/drive/Drive';
 import Arm from './views/arm/Arm';
 import Science from './views/science/Science';
 import Excavator from './views/excavator/Excavator';
-
+import PDB from './views/pdb/PDB';
 // Placeholders until these come from the backend
+
+export const pages = ['Drive', 'Arm', 'Science', 'Excavator', 'PDB'] as const;
+export type Page = (typeof pages)[number];
+
 const infoBoxes: InfoBox[] = [
 	{ label: 'Info 1', value: '--' },
 	{ label: 'Info 2', value: '--' },
@@ -24,7 +27,8 @@ const views: Record<Page, ReactNode> = {
 	Drive: <Drive />,
 	Arm: <Arm />,
 	Science: <Science />,
-	Excavator: <Excavator />,
+  Excavator: <Excavator />,
+	PDB: <PDB />
 };
 
 type Theme = 'Dark' | 'Light';
