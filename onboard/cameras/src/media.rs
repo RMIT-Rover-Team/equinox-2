@@ -420,10 +420,17 @@ impl RoverMediaPipeline {
                 CamError::ElementCreationFailed("failed to create camera source".into())
             })?;
 
+        let (width, height) = Self::caps_size(&default_caps);
+
         if source.find_property("extra-controls").is_some() {
-            let controls = gst::Structure::builder("c")
-                .field("focus_auto", true)
-                .build();
+            let mut controls = gst::Structure::builder("c").field("focus_auto", true);
+            // Best effort: ask cameras that encode their own H.264 for the
+            // same bitrate we would use. Many UVC cameras do not expose this
+            // control; v4l2src then logs a warning and ignores it.
+            if format == CaptureFormat::H264 {
+                controls = controls.field("video_bitrate", Self::target_bitrate(width, height));
+            }
+            let controls = controls.build();
 
             source.set_property("extra-controls", controls);
         } else {
@@ -473,7 +480,7 @@ impl RoverMediaPipeline {
                     .build()
                     .map_err(|_| CamError::ElementCreationFailed("failed to create videoconvert".into()))?,
             );
-            converters.extend(Self::build_h264_encoder()?);
+            converters.extend(Self::build_h264_encoder(width, height)?);
         }
 
         // Resend SPS/PPS with every keyframe so viewers that join late can
@@ -652,7 +659,7 @@ impl RoverMediaPipeline {
             .map_err(|_| {
                 CamError::ElementCreationFailed("failed to create framerate capsfilter".into())
             })?;
-        let encoder = Self::build_h264_encoder()?;
+        let encoder = Self::build_h264_encoder(1536, 864)?;
         let h264parse = gst::ElementFactory::make("h264parse")
             .build()
             .map_err(|_| CamError::ElementCreationFailed("failed to make h264 parse".into()))?;
@@ -685,8 +692,34 @@ impl RoverMediaPipeline {
         })
     }
 
+    /// Width and height of fixed caps, or 0x0 if they are missing.
+    fn caps_size(caps: &gst::Caps) -> (i32, i32) {
+        caps.structure(0)
+            .map(|s| {
+                (
+                    s.get::<i32>("width").unwrap_or(0),
+                    s.get::<i32>("height").unwrap_or(0),
+                )
+            })
+            .unwrap_or((0, 0))
+    }
+
+    /// H.264 bitrate in bit/s for a stream of this size at 30 fps. Roughly
+    /// 0.1 bits per pixel per frame, raised a little for small frames where
+    /// H.264 overhead dominates. Every stream shares the rover's radio link
+    /// and congestion control is off, so these are what each camera sends.
+    fn target_bitrate(width: i32, height: i32) -> i32 {
+        match width * height {
+            0..=76_800 => 400_000,          // 320x240
+            76_801..=307_200 => 1_200_000,  // 640x480
+            307_201..=921_600 => 2_000_000, // 1280x720
+            _ => 2_500_000,                 // IMX708 1536x864 and larger
+        }
+    }
+
     /// Returns the encoder followed by any caps it needs downstream.
-    fn build_h264_encoder() -> Result<Vec<gst::Element>, CamError> {
+    fn build_h264_encoder(width: i32, height: i32) -> Result<Vec<gst::Element>, CamError> {
+        let bitrate = Self::target_bitrate(width, height);
         // Use the Pi 4's hardware encoder (v4l2h264enc). Encoding every camera
         // with x264 on the Pi 4's CPU saturates it and makes the streams lag
         // by seconds. x264enc is only a fallback for machines without the
@@ -712,7 +745,7 @@ impl RoverMediaPipeline {
                 // start decoding without waiting for a new stream.
                 let controls = gst::Structure::builder("controls")
                     .field("repeat_sequence_header", 1i32)
-                    .field("video_bitrate", 6_000_000i32)
+                    .field("video_bitrate", bitrate)
                     .build();
                 let encoder = encoder_factory
                     .create()
@@ -738,7 +771,7 @@ impl RoverMediaPipeline {
                 .create()
                 .property_from_str("tune", "zerolatency")
                 .property_from_str("speed-preset", "ultrafast")
-                .property("bitrate", 6_000u32)
+                .property("bitrate", (bitrate / 1000) as u32) // kbit/s
                 .build()
                 .map(|encoder| vec![encoder])
                 .map_err(|_| CamError::ElementCreationFailed("failed to create encoder".into())),
