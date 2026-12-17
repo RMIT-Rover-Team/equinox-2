@@ -212,7 +212,7 @@ int main(int argc, char *argv[]) {
 
     while (true){
         // Get a controller message
-        MessageStructure controlMessage = controllerSub.subscribe();
+        MessageStructure controlMessage = controllerSub.subscribe(0);
 
         // Make sure it is an arm message
         if (controlMessage.getInt("Channel_ID") != ArmXBChannelID){

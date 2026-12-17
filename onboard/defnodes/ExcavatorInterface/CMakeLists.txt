@@ -9,7 +9,7 @@ add_subdirectory(external/DEFCOM)
 # Add HW Interface
 if(NOT TARGET ExcavatorHardwareInterface)
     add_subdirectory(
-        ../../hardware-interfaces/excavator
+        ../../excavator/hardware-interface
         ${CMAKE_CURRENT_BINARY_DIR}/excavator-hi
     )
 endif()

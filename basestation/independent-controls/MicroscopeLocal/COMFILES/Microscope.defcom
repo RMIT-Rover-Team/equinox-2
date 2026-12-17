@@ -1,0 +1,14 @@
+Name: DetectionImager@$ROVER
+
+
+RequestFormat {
+    lightSequence: char    
+}
+
+ResponseFormat {
+    # Size is 1920x1080x3
+    image: bytes[6220800]
+
+    lightSequence: char
+
+}

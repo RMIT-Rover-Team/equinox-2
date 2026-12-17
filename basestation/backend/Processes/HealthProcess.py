@@ -68,7 +68,7 @@ class HealthProcess(AbstractProcess):
     def _healthListener(self):
         channel = ChannelLossyCast.LossyCastSubscriber("COMFILES/HealthReply.defcom")
         while True:
-            message = channel.subscribe()
+            message = channel.subscribe(0)
 
 
             host = message.getString("Hostname")

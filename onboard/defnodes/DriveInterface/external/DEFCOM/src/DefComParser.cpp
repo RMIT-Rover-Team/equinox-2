@@ -155,7 +155,14 @@ ConnectionSpecification loadConfFile(std::string filename){
     //Resolve the Service Name
     size_t pos = FileConfig.children["Name"].value.find('@');
 
-    std::string ResolvedIP = resolveFQDN(FileConfig.children["Name"].value.substr(pos+1));
+    // Check if it is an environment variable
+    std::string RawFQDN = FileConfig.children["Name"].value.substr(pos+1);
+    if (RawFQDN.c_str()[0] == '$'){
+        // We Get the environment variable and replace it (we use a fallback to localhost if something went wrong)
+        RawFQDN = std::getenv(RawFQDN.c_str()+1) ? std::getenv(RawFQDN.c_str()+1) : "localhost";
+    }
+
+    std::string ResolvedIP = resolveFQDN(RawFQDN);
 
     //Resolve the port
     int NumericPort;
