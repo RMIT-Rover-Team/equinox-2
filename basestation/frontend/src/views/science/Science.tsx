@@ -1,8 +1,7 @@
 import { Suspense } from "react";
 
 import styles from "./Science.module.scss";
-import MicroscopeStage from "./MicroscopeStage";
-import { InstrumentGauge } from "./InstrumentGuage";
+import DetectionStage from "./DetectionStage";
 import { useState } from "react";
 import HoldBtn from "../../components/customComponents/HoldBtn";
 import { useSubscriber } from "../../socket/useSubscriber";
@@ -14,12 +13,16 @@ import ScienceModel from "./ScienceModel";
 
 const EXTRACTION_TRAVEL_MM = 10000;
 const steps = [1, 10, 100, -1, -10, -100];
-const panelNames = ["Drill", "Microscope", "Temperature"]
+const panelNames = ["Extraction", "Detection", "Temperature"];
 
 function Science() {
-  const temperatureC = useSubscriber<ReceiveScienceStatus>("scienceStatus")?.temperatureC;
-  const [panel, setPanel] = useState("Drill");
-  const [heater, setHeater] = useState(false);
+  const status = useSubscriber<ReceiveScienceStatus>("scienceStatus");
+  const temperatureC = status?.Temperature;
+  const drillRPM = status?.DrillRPM;
+  const sendScience = usePublisher<SendScienceStatus>("scienceControl");
+  const [panel, setPanel] = useState("Extraction");
+  // Show what the rover reports once it has reported anything.
+  const [heaterOn, setHeaterOn] = useState(false);
   const [heightMm, setHeightMm] = useState(0);
   const [speedPercent, setSpeedPercent] = useState(0);
   const [speedDraft, setSpeedDraft] = useState<string | null>(null);
@@ -47,7 +50,7 @@ function Science() {
 
   return (
     <div className={styles.science__container} data-panel={panel}>
-      <div className={styles.panelPicker} role="group" aria-label="Science panel">
+      <div className={styles.panelPicker} role="group">
         {panelNames.map(name => (
           <button key={name} type="button" className={styles.modeButton}
             data-activate={panel === name} onClick={() => setPanel(name)}>
@@ -61,12 +64,7 @@ function Science() {
           data-stage="Extraction"
         >
           <header className={styles.stageHeader}>
-            <h3>Drill Stage</h3>
-            <div
-              className={styles.modeButtons}
-              aria-label="Drill control mode"
-            >
-            </div>
+            <h3>Extraction</h3>
           </header>
           <div className={styles.stageBody}>
             <div className={styles.controls}>
@@ -115,20 +113,22 @@ function Science() {
         </section>
         <DetectionStage />
       </section>
-      <section className={styles.science__resultsSection} aria-labelledby="temperature-heading">
-        <h2 className={styles.controlSection__heading}>
-          Temperature Control
-        </h2>
+      <section className={styles.science__resultsSection}>
         <div className={styles.temperaturePanel}>
           <label className={styles.padToggle}>
             <input
               type="checkbox"
               role="switch"
-              checked={heater}
-              onChange={(event) => setHeater(event.currentTarget.checked)}
+              checked={heaterOn}
+              onChange={
+                (event) => {
+                  setHeaterOn(event.currentTarget.checked);
+                  sendScience({ Action: "ExtractionHeater", Value: event.currentTarget.checked ? 1 : 0 });
+                }
+              }
             />
-            Heat pad
-            <span aria-hidden="true">{heater ? "On" : "Off"}</span>
+            Heater
+            <span>{heaterOn ? "On" : "Off"}</span>
           </label>
           <div className={styles.readout}>
             <span>Temperature</span>
