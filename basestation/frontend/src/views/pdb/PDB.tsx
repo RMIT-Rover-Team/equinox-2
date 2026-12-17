@@ -1,4 +1,5 @@
-import { type ChannelGroup, type PDBReceive } from "../../socket/data/pdb";
+import { type ChannelGroup, type PDBReceive, type PDBSend } from "../../socket/data/pdb";
+import { usePublisher } from "../../socket/usePublisher";
 import { useSubscriber } from "../../socket/useSubscriber";
 
 // switch boards have the same voltage. voltage should be global component
@@ -9,20 +10,6 @@ import { useSubscriber } from "../../socket/useSubscriber";
 //
 // 2 and 3 buck are payload
 // 0 and 1 are core system (pi), toggle = turn off pi
-// Switch: {
-//   Current: number[];
-//   Voltage: number[];
-//   Power: number[];
-//   Temp: number[];
-//   State: number[];
-// };
-// Buck: {
-//   Current: number[];
-//   Voltage: number[];
-//   Power: number[];
-//   Temp: number[];
-//   State: number[];
-// };
 //
 type PDBRow = {
   channel: number;
@@ -53,10 +40,15 @@ const EMPTY_PDB: PDBReceive = { Switch: zeros(6), Buck: zeros(4) };
 
 function PDB() {
   const pdbData = useSubscriber<PDBReceive>("pdbStatus") ?? EMPTY_PDB;
-  if (!pdbData) return <h1>NO DATA</h1>;
+  const pdbSend = usePublisher<PDBSend>("pdbControl");
 
   const switchRows = toRows(pdbData.Switch);
   const buckRows = toRows(pdbData.Buck);
+
+
+  function togglePdb(target: "Switch" | "Buck", channel: number) {
+    pdbSend({ Target: target, Channel: channel, SetValue: pdbData[target].State ? 0 : 1});
+  }
 
   return (
     <>
@@ -69,14 +61,17 @@ function PDB() {
             <td>Current</td>
             <td>Power</td>
             <td>Temp</td>
+            <td>Status</td>
+
           </tr>
           {switchRows.map((row) => (
-            <tr key={row.channel}>
+            <tr key={row.channel} onClick={() => togglePdb("Buck", row.channel)}>
               <td>{row.channel}</td>
               <td>{row.voltage.toFixed(2)}</td>
               <td>{row.current.toFixed(2)}</td>
               <td>{row.power.toFixed(1)}</td>
               <td>{row.temp.toFixed(1)}</td>
+              <td>{row.on ? "On" : "Off"}</td>
             </tr>
           ))}
         </tbody>
@@ -90,16 +85,18 @@ function PDB() {
             <td>Current</td>
             <td>Power</td>
             <td>Temp</td>
+            <td>Status</td>
           </tr>
-          {buckRows.map((row) => (
-            <tr key={row.channel}>
-              <td>{row.channel}</td>
-              <td>{row.voltage.toFixed(2)}</td>
-              <td>{row.current.toFixed(2)}</td>
-              <td>{row.power.toFixed(1)}</td>
-              <td>{row.temp.toFixed(1)}</td>
-            </tr>
-          ))}
+            {buckRows.map((row) => (
+              <tr key={row.channel} onClick={() => togglePdb("Buck", row.channel)}>
+                  <td>{row.channel}</td>
+                  <td>{row.voltage.toFixed(2)}</td>
+                  <td>{row.current.toFixed(2)}</td>
+                  <td>{row.power.toFixed(1)}</td>
+                  <td>{row.temp.toFixed(1)}</td>
+                  <td>{row.on ? "On" : "Off"}</td>
+              </tr>
+            ))}
         </tbody>
       </table>
     </>
