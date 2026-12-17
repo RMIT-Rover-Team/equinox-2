@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import styles from "./Science.module.scss";
 import MicroscopeStage from "./MicroscopeStage";
 import { InstrumentGauge } from "./InstrumentGuage";
@@ -6,6 +8,9 @@ import HoldBtn from "../../components/customComponents/HoldBtn";
 import { useSubscriber } from "../../socket/useSubscriber";
 import { usePublisher } from "../../socket/usePublisher";
 import type { SendScienceStatus, ReceiveScienceStatus } from "../../socket/data/science";
+import { Canvas } from "@react-three/fiber";
+import { OrbitControls } from "@react-three/drei";
+import ScienceModel from "./ScienceModel";
 
 const EXTRACTION_TRAVEL_MM = 10000;
 const steps = [1, 10, 100, -1, -10, -100];
@@ -134,13 +139,22 @@ function Science() {
             </strong>
           </div>
         </div>
+        <div>
+          <span>{heaterOn}</span>
+          <span>{drillRPM}</span>
+        </div>
       </section>
       {/*<section className={styles.science__previewSection}>
         <DetectionPreview />
       </section>*/}
       <section>
-        <span>{heaterOn}</span>
-        <span>{drillRPM}</span>
+        <Canvas camera={{ position: [50, 50, 50], fov: 45, zoom: 3 }}>
+          <pointLight position={[50, 50, 50]} color={0xff0000} intensity={1} distance={100} decay={0} />
+          <Suspense fallback={null}>
+            <ScienceModel drillOffset={0} microscopeOffset={0} microscopeSwivel={0} />
+          </Suspense>
+          <OrbitControls />
+        </Canvas>
       </section>
     </div>
   );
