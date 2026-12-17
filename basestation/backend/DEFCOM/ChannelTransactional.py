@@ -73,7 +73,10 @@ class ServerChannel:
         # Basically just wait for requests and provide responses
         while True:
             if con.info["Alive"]:
-                message = con.getdat(self._definition.RequestMessageFormat.totalSize)
+                if self._definition.RequestMessageFormat.totalSize > 1500:
+                    message = con.exgetdat(self._definition.RequestMessageFormat.totalSize)
+                else:
+                    message = con.getdat(self._definition.RequestMessageFormat.totalSize)
 
                 if not message: #Null message is broken connection
                     break
@@ -94,8 +97,12 @@ class ServerChannel:
                     self._hook(LocalRequest,LocalResponse)
 
                 #Reply with the response
-                if not con.senddat(LocalResponse.getDecodeBuffer()):
-                    break #If the send fails we die
+                if self._definition.ResponseMessageFormat.totalSize > 1500:
+                    if not con.exsenddat(LocalResponse.getDecodeBuffer()):
+                        break #If the send fails we die
+                else:
+                    if not con.senddat(LocalResponse.getDecodeBuffer()):
+                        break #If the send fails we die
             else:
                 break
         con.close()
@@ -127,10 +134,18 @@ class ClientChannel:
 
     def request(self,requestData: MessageStructure) -> MessageStructure:
         #Send the data
-        self._con.senddat(requestData.getDecodeBuffer())
+        if self._definition.RequestMessageFormat.totalSize > 1500:
+            # extended frame
+            self._con.exsenddat(requestData.getDecodeBuffer())
+        else:
+            self._con.senddat(requestData.getDecodeBuffer())
 
         #Receive the response
-        message = self._con.getdat(self._definition.ResponseMessageFormat.totalSize)
+        if self._definition.ResponseMessageFormat.totalSize > 1500:
+            # extended frame
+            message = self._con.exgetdat(self._definition.ResponseMessageFormat.totalSize)
+        else:
+            message = self._con.getdat(self._definition.ResponseMessageFormat.totalSize)
 
         #Return the response
         response = self._definition.ResponseMessageFormat.clone()

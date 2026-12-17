@@ -1,0 +1,244 @@
+<html lang='en'>
+<head>
+  <meta charset='UTF-8' />
+  <meta name='viewport' content='width=device-width, initial-scale=1.0' />
+  <title>Virtual Joystick</title>
+  <style>
+    #joystick-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: 150px;
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 50%;
+      touch-action: none;
+    }
+
+    #buttonCont {
+      left: 50%;
+    }
+
+    #joystick {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: #3498db;
+      border-radius: 50%;
+      top: 45px;
+      left: 45px;
+      touch-action: none;
+    }
+    .big-btn {
+        display: inline-block;
+        padding: 14px 24px;
+        font-size: 18px;
+        background: #000;
+        color: #fff;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        margin: 8px;
+        min-width: 160px;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .big-btn:active,
+      .big-btn.pressed {
+        background: #007bff; /* blue when pressed */
+        color: #fff;
+      }
+
+  </style>
+</head>
+<header>
+  <a href="/indicator"> Indicator Control</a>
+</header>
+<body>
+  <div id='joystick-container'>
+    <div id='joystick'></div>
+  </div>
+
+  <div id='buttonCont'>
+    <button id='calibrate' class='big-btn' type='button'>Calibrate</button>
+    <button id='clear-errors' class='big-btn' type='button'>Clear Errors</button>
+  </div>
+
+
+  <script>
+    const calBtn = document.getElementById('calibrate');
+    const clearBtn = document.getElementById('clear-errors');
+
+    calBtn.addEventListener('click', () => {
+        console.log('Calibrate pressed');
+        // place calibration action here
+        fetch('/calibrate', { method: 'GET' })
+        .then(r => r.text())
+        .then(text => console.log('Clear errors response:', text))
+        .catch(err => console.error('Error clearing errors:', err));
+      });
+
+    clearBtn.addEventListener('click', () => {
+      console.log('Clear pressed');
+      fetch('/clearErrors', { method: 'GET' })
+        .then(r => r.text())
+        .then(text => console.log('Clear errors response:', text))
+        .catch(err => console.error('Error clearing errors:', err));
+    });
+
+    var xpos = 0;
+    var ypos = 0;
+    function updaterTask() {
+      console.log('Running at 200ms interval:', Date.now());
+
+      console.log('Xpos:', xpos, 'Ypos:', ypos);
+      updateController();
+    }
+
+
+    function updateController(){
+      const maxSpeed = 1;
+
+      //Scale accordingly
+      let linearSpeed = (ypos/100);
+      let angularSpeed = (xpos/100);
+
+      //Convert to left and right
+      let leftSpeed = linearSpeed - angularSpeed;
+      let rightSpeed = linearSpeed + angularSpeed;
+
+      //Get the magnitute
+      let mag = Math.max(1, Math.abs(leftSpeed), Math.abs(rightSpeed));
+
+      //Normalise
+      leftSpeed = (leftSpeed / mag) * maxSpeed;
+      rightSpeed = (rightSpeed / mag) * maxSpeed;
+
+        fetch('/setspeed?lh=' + leftSpeed + '&rh=' + rightSpeed, {
+        method: 'GET',
+        })
+        .then(response => response.text())
+        .then(data => console.log('Server response:', data))
+        .catch(error => console.error('Error:', error));
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('Init sender');
+      setInterval(updaterTask, 500);
+
+        console.log('Init Joy');
+      const joystick = document.getElementById('joystick');
+      const container = document.getElementById('joystick-container');
+
+      const centerX = container.offsetWidth / 2;
+      const centerY = container.offsetHeight / 2;
+
+      container.addEventListener('touchstart', handleTouch, false);
+      container.addEventListener('touchmove', handleTouch, false);
+      container.addEventListener('touchend', () => {
+        joystick.style.left = `${centerX - joystick.offsetWidth / 2}px`;
+        joystick.style.top = `${centerY - joystick.offsetHeight / 2}px`;
+        xpos = 0;
+        ypos = 0;
+      }, false);
+
+      container.addEventListener('mousedown', startMouseDrag, false);
+        document.addEventListener('mousemove', handleMouseDrag, false);
+        document.addEventListener('mouseup', endMouseDrag, false);
+
+        let isDragging = false;
+
+        function startMouseDrag(e) {
+        isDragging = true;
+        handleMouseDrag(e);
+        }
+
+        function handleMouseDrag(e) {
+        if (!isDragging) return;
+
+        const rect = container.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+
+        const dx = x - centerX;
+        const dy = y - centerY;
+        const distance = Math.min(Math.sqrt(dx * dx + dy * dy), centerX);
+
+        const angle = Math.atan2(dy, dx);
+        const newX = centerX + distance * Math.cos(angle);
+        const newY = centerY + distance * Math.sin(angle);
+
+        joystick.style.left = `${newX - joystick.offsetWidth / 2}px`;
+        joystick.style.top = `${newY - joystick.offsetHeight / 2}px`;
+
+        //console.log(`Mouse X: ${dx.toFixed(2)}, Y: ${dy.toFixed(2)}`);
+        let tmpX = dx.toFixed(2);
+        let tmpY = dy.toFixed(2);
+        if (tmpX < -100){
+            tmpX = -100;
+        }
+        if (tmpX > 100){
+            tmpX = 100;
+        }
+        if (tmpY < -100){
+            tmpY = -100;
+        }
+        if (tmpY > 100){
+            tmpY = 100;
+        }
+        xpos = tmpX;
+        ypos = tmpY;
+        }
+
+        function endMouseDrag() {
+        isDragging = false;
+        joystick.style.left = `${centerX - joystick.offsetWidth / 2}px`;
+        joystick.style.top = `${centerY - joystick.offsetHeight / 2}px`;
+        xpos = 0;
+        ypos = 0;
+        }
+
+      function handleTouch(e) {
+        console.log('Move Joy');
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rect = container.getBoundingClientRect();
+        const x = touch.clientX - rect.left;
+        const y = touch.clientY - rect.top;
+
+        const dx = x - centerX;
+        const dy = y - centerY;
+        const distance = Math.min(Math.sqrt(dx * dx + dy * dy), centerX);
+
+        const angle = Math.atan2(dy, dx);
+        const newX = centerX + distance * Math.cos(angle);
+        const newY = centerY + distance * Math.sin(angle);
+
+        joystick.style.left = `${newX - joystick.offsetWidth / 2}px`;
+        joystick.style.top = `${newY - joystick.offsetHeight / 2}px`;
+
+        // Output movement data
+        //console.log(`X: ${dx.toFixed(2)}, Y: ${dy.toFixed(2)}`);
+
+        let tmpX = dx.toFixed(2);
+        let tmpY = dy.toFixed(2);
+        if (tmpX < -100){
+            tmpX = -100;
+        }
+        if (tmpX > 100){
+            tmpX = 100;
+        }
+        if (tmpY < -100){
+            tmpY = -100;
+        }
+        if (tmpY > 100){
+            tmpY = 100;
+        }
+        xpos = tmpX;
+        ypos = tmpY;
+      }
+    });
+  </script>
+</body>
+</html>

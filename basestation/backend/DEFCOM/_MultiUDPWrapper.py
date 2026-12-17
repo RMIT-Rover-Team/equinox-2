@@ -52,7 +52,7 @@ class udpsend:
         self.SOCK.setsockopt(
             socket.IPPROTO_IP,
             socket.IP_TOS,
-            struct.pack('B', priMap[priority])
+            priMap[priority]
         )
 
     def senddat(self, DATA):

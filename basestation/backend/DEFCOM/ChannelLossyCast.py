@@ -55,10 +55,14 @@ class LossyCastSubscriber:
         self.lastSequence = 0
         
 
-    def subscribe(self) -> MessageStructure:
+    def subscribe(self, strictOrdering=False) -> MessageStructure:
         #Receive the response
         while True:
             message = self._con.getdat()
+
+            if (not strictOrdering):
+                message = message[8:]
+                break
 
             #Get the sequence
             sequence = struct.unpack('Q',message[:8])[0]

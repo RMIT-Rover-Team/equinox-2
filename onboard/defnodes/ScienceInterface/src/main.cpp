@@ -1,5 +1,6 @@
 #include <iostream>
 #include <thread>
+#include <chrono>
 
 //Include your channel type(s)
 #include <ChannelLossycast.hpp> 
@@ -18,8 +19,9 @@ class ScienceNode {
 
         void telemThread(){
             LossyCastPublisher telemetry("COMFILES/ScienceStatus.defcom");
-
+            std::this_thread::sleep_for(std::chrono::seconds(1));
             while (true){
+
                 MessageStructure outgoing = telemetry.getNewMessageObject();
                 outgoing.setInt("DrillRPM", payload.drill.drill_motor_.get_rpm());
 
