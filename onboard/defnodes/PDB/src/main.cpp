@@ -14,6 +14,12 @@
 //#include <ChannelMulticast.hpp>
 //#include <ChannelTransactional.hpp>
 
+
+#define CURRENT_SCALE 0.000305176
+#define VOLTAGE_SCALE 0.003125
+#define TEMP_SCALE 0.125
+
+
 enum StreamID {
     CURRENT = 0x00,
     VOLTAGE = 0x01,
@@ -68,13 +74,13 @@ void dataFetcher(){
         // Get the data points
         for (int i = 0; i < 6; i++) {
             // Sample each stream
-            switchStats[i].current = readJustData(SWITCH, CURRENT, i) * 0.000305176;
+            switchStats[i].current = readJustData(SWITCH, CURRENT, i) * CURRENT_SCALE;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            switchStats[i].voltage = readJustData(SWITCH, VOLTAGE, i) * 0.003125;
+            switchStats[i].voltage = readJustData(SWITCH, VOLTAGE, i) * VOLTAGE_SCALE;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             switchStats[i].power = switchStats[i].current * switchStats[i].voltage;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            switchStats[i].dieTemp = readJustData(SWITCH, TEMP, i) * 0.125;
+            switchStats[i].dieTemp = readJustData(SWITCH, TEMP, i) * TEMP_SCALE;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             switchStats[i].state = (int)readJustData(SWITCH, STATE, i);
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -83,13 +89,13 @@ void dataFetcher(){
         // Do the buck channels
         // Buck 0
         for (int i = 0; i < 2; i++){
-            buckStats[i].current = readJustData(BUCK0, CURRENT, i);
+            buckStats[i].current = readJustData(BUCK0, CURRENT, i) * CURRENT_SCALE;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            buckStats[i].voltage = readJustData(BUCK0, VOLTAGE, i);
+            buckStats[i].voltage = readJustData(BUCK0, VOLTAGE, i) * VOLTAGE_SCALE;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             buckStats[i].power = readJustData(BUCK0, POWER, i);
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            buckStats[i].dieTemp = readJustData(BUCK0, TEMP, i);
+            buckStats[i].dieTemp = readJustData(BUCK0, TEMP, i) * TEMP_SCALE;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             buckStats[i].state = (int)readJustData(BUCK0, STATE, i);
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
@@ -97,13 +103,13 @@ void dataFetcher(){
 
         // Buck 1
         for (int i = 0; i < 2; i++){
-            buckStats[i+2].current = readJustData(BUCK1, CURRENT, i);
+            buckStats[i+2].current = readJustData(BUCK1, CURRENT, i) * CURRENT_SCALE;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            buckStats[i+2].voltage = readJustData(BUCK1, VOLTAGE, i);
+            buckStats[i+2].voltage = readJustData(BUCK1, VOLTAGE, i) * VOLTAGE_SCALE;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             buckStats[i+2].power = readJustData(BUCK1, POWER, i);
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            buckStats[i+2].dieTemp = readJustData(BUCK1, TEMP, i);
+            buckStats[i+2].dieTemp = readJustData(BUCK1, TEMP, i) * TEMP_SCALE;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             buckStats[i+2].state = (int)readJustData(BUCK1, STATE, i);
             std::this_thread::sleep_for(std::chrono::milliseconds(100));

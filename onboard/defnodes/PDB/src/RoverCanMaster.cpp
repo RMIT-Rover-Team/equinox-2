@@ -255,7 +255,9 @@ std::pair<Datapoint, float> RoverCanMaster::RequestDataPoint(uint8_t destID,int 
     data[1] = (channel_id & 0x0f) << 4;
 
     can.writeMSG(broadcast_can_id, data, sizeof(data));
-    CANFrame receivedMSG = can.readMSG();
+
+    uint16_t expected_response_can_id = generateCanID(destID, this->myID);
+    CANFrame receivedMSG = can.readReturnMSGFrom(expected_response_can_id, 0x7FF, 2000, 0x8);
 
     Datapoint datapoint;
     datapoint.stream_id = (receivedMSG.data[0] & 0x0f) << 4;
