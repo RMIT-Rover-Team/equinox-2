@@ -1,7 +1,7 @@
 #pragma once
 
 #include "GenericMotor.h"
-#include "GenericCan.h"
+#include <universalcan/GenericCan.h>
 
 #define SingleMotorMsgIDOffset 0x140
 #define SingleMotorReplyIDOffset 0x240

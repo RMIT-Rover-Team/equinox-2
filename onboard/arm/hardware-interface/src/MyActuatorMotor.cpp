@@ -1,6 +1,5 @@
 #include "GenericMotor.h"
 #include "MyActuatorMotor.h"
-#include "GenericCan.h"
 #include <stdint.h>
 #include <cstring>
 #include <iostream>

@@ -44,7 +44,7 @@ private:
 
     void run();
 public:
-    explicit CommsThread(const char *can_interface);
+    explicit CommsThread(const char *can_interface, const char* drillCanInterface);
     ~CommsThread();
 
     void start();

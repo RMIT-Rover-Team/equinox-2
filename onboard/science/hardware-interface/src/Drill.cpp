@@ -10,9 +10,9 @@
 #include <Drill.h>
 #include <universalcan/CanTypes.h>
 
-Drill::Drill(CanAddress height_addr, CanAddress drill_addr, RoverCanMaster& m)
+Drill::Drill(CanAddress height_addr, const char* drillInterface, RoverCanMaster& m)
     : height_actuator_(height_addr, m)
-    , drill_motor_(drill_addr, m) {};
+    , drill_motor_(drillInterface) {};
 
 Drill::~Drill() {
 }

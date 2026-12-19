@@ -56,11 +56,9 @@ class DriveProcess(AbstractProcess):
         lastSeenID = 0
         while True:
             # Wait for the condition
-            print("Handler Run")
             with self.waitCondition:
                 self.waitCondition.wait_for(lambda: self.latestID > lastSeenID) # Threads wait here until the main thread tells us to
                 lastSeenID = self.latestID
-            print("Progress")
 
             # Send a message
             try:
@@ -93,7 +91,6 @@ class DriveProcess(AbstractProcess):
             self.Enabled = msg.getChar("Enabled")[0]
             self.Slip = msg.getChar("SlipAlarm")[0]
 
-            print("MSG ID = ",self.latestID)
 
             # Update the condition and let connected devices know
             with self.waitCondition:

@@ -99,8 +99,13 @@ class MulticastPublisher:
                     with self._sendMutex:
                         while len(self._outgoingQueues[myID]) > 0:
                             #Send the data
-                            if not con.senddat(self._outgoingQueues[myID][0].getDecodeBuffer()):
-                                Running = False
+                            # if it is an extended frame:
+                            if self._definition.RequestMessageFormat.totalSize > 1500:
+                                if not con.exsenddat(self._outgoingQueues[myID][0].getDecodeBuffer()):
+                                    Running = False
+                            else:
+                                if not con.senddat(self._outgoingQueues[myID][0].getDecodeBuffer()):
+                                    Running = False
 
                             #Next message
                             self._outgoingQueues[myID] = self._outgoingQueues[myID][1:]
@@ -133,7 +138,11 @@ class MulticastSubscriber:
 
     def subscribe(self) -> MessageStructure:
         #Receive the response
-        message = self._con.getdat(self._definition.RequestMessageFormat.totalSize)
+        if self._definition.RequestMessageFormat.totalSize > 1500:
+            # extended frame
+            message = self._con.exgetdat(self._definition.RequestMessageFormat.totalSize)
+        else:
+            message = self._con.getdat(self._definition.RequestMessageFormat.totalSize)
 
         #Return the response
         response = self._definition.RequestMessageFormat.clone()

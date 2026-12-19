@@ -109,7 +109,14 @@ void MulticastPublisher::clientProcess(GenericNetWrapper* client, int clientID){
 
         if (sendBuffers[clientID].size() > 0){
             this->sendMutex.lock();
-            bool result = client->senddat(sendBuffers[clientID].back().getDecodeBuffer(), sendBuffers[clientID].back().totalSize);
+
+            bool result = false;
+            if (this->definition.RequestMessageFormat.totalSize > 1500){
+                result = client->exsenddat(sendBuffers[clientID].back().getDecodeBuffer(), sendBuffers[clientID].back().totalSize);
+            }
+            else {
+                result = client->senddat(sendBuffers[clientID].back().getDecodeBuffer(), sendBuffers[clientID].back().totalSize);
+            }
             sendBuffers[clientID].pop_back();
             this->sendMutex.unlock();
 
@@ -184,7 +191,13 @@ MulticastSubscriber::~MulticastSubscriber(){
 MessageStructure MulticastSubscriber::subscribe(){
 
     // Get the response
-    unsigned char* message = this->con->getdat(this->definition.RequestMessageFormat.totalSize);
+    unsigned char* message = nullptr;
+    if (this->definition.RequestMessageFormat.totalSize > 1500){
+        message = this->con->exgetdat(this->definition.RequestMessageFormat.totalSize);
+    } 
+    else {
+        message = this->con->getdat(this->definition.RequestMessageFormat.totalSize);
+    }
 
     //Decode the response
     MessageStructure response(this->definition.RequestMessageFormat);

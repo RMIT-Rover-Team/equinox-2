@@ -7,5 +7,5 @@ RequestFormat {
 }
 
 ResponseFormat {
-    Three: string[10]
+    Three: string[10000]
 }
