@@ -46,10 +46,15 @@ void setup() {
   can_slave->handle_tx_int8 = [](uint8_t device_id, const int8_t nums[8]) {
     Serial.println(F("Received TX INT 8"));
     switch (device_id) {
-      case BoardConfig::HeaterDeviceId:
-        Serial.println(F("Heater"));
+      case BoardConfig::HeaterOneDeviceId:
+        Serial.println(F("HeaterOne"));
         Serial.println(nums[0]);
-        heater.write(nums[0]);
+        heater.write(nums[0], 0);
+        break;
+  	  case BoardConfig::HeaterTwoDeviceId:
+        Serial.println(F("HeaterTwo"));
+        Serial.println(nums[0]);
+        heater.write(nums[0], 1);
         break;
     }
   };

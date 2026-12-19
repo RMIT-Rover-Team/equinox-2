@@ -8,11 +8,15 @@ void Heater::begin() {
   pinMode(pins_.b, OUTPUT);
 }
 
-void Heater::write(bool on) {
-  if (on == output_on_) return;
-  output_on_ = on;
-  digitalWrite(pins_.a, on ? HIGH : LOW);
-  digitalWrite(pins_.b, on ? HIGH : LOW);
+void Heater::write(bool on, bool heaterSel) {
+  // if (on == output_on_) return;
+  // output_on_ = on;
+   
+  if(heaterSel){
+	  digitalWrite(pins_.a, on ? HIGH : LOW);  	
+  }else{
+	  digitalWrite(pins_.b, on ? HIGH : LOW);	
+  }
 }
 
 void Heater::set_enabled(bool on) {
@@ -31,5 +35,6 @@ void Heater::tick(float temp_c) {
 void Heater::stop() {
   enabled_ = false;
   duty_ = 0;
-  write(false);
+  write(false, 0);
+  write(false, 1);
 }

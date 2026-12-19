@@ -82,7 +82,8 @@ constexpr HeaterPins HeaterPins{
 };
 
 constexpr uint8_t DrillHeightDeviceId = 0x0;
-constexpr uint8_t HeaterDeviceId = 0x4;
+constexpr uint8_t HeaterOneDeviceId = 0x4;
+constexpr uint8_t HeaterTwoDeviceId = 0x5; 
 
 // Science device IDs, per the CAN standard (docs/.../standards/canbus.mdx):
 //   [ID segment: 2 bits][function select: 1 bit][channel: 2 bits]

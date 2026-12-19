@@ -16,7 +16,9 @@ public:
   void stop();                      // turn off
   void tick(float temperature_c);
   int32_t is_on() const { return output_on_; }
-  void write(bool on);
+  // if heater Sel is 0, on value applies to pin a
+  // if heater sel is 1, on value applies to pin b 
+  void write(bool on, bool heaterSel);
 
 private:
 
