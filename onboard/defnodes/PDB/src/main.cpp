@@ -68,13 +68,13 @@ void dataFetcher(){
         // Get the data points
         for (int i = 0; i < 6; i++) {
             // Sample each stream
-            switchStats[i].current = readJustData(SWITCH, CURRENT, i);
+            switchStats[i].current = readJustData(SWITCH, CURRENT, i) * 0.000305176;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            switchStats[i].voltage = readJustData(SWITCH, VOLTAGE, i);
+            switchStats[i].voltage = readJustData(SWITCH, VOLTAGE, i) * 0.003125;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            switchStats[i].power = readJustData(SWITCH, POWER, i);
+            switchStats[i].power = switchStats[i].current * switchStats[i].voltage;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
-            switchStats[i].dieTemp = readJustData(SWITCH, TEMP, i);
+            switchStats[i].dieTemp = readJustData(SWITCH, TEMP, i) * 0.125;
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
             switchStats[i].state = (int)readJustData(SWITCH, STATE, i);
             std::this_thread::sleep_for(std::chrono::milliseconds(100));
