@@ -11,6 +11,9 @@ from Processes import HealthProcess
 from Processes import StatusProcess
 from Processes import PDBProcess
 
+from Processes import MiniDriveProcess
+from Processes import MiniStatusProcess
+
 # Enter the objects that will be launched
 # Format is: "ProcessName": [ ProcessObject, ArgsDict ]
 # ArgsDict is a dictionary of arguments to be passed to the process
@@ -39,6 +42,8 @@ if len(sys.argv) > 1:
 
     elif sys.argv[1] == "science":
         Processes["Science"] = (ScienceProcess.ScienceProcess, {})
+        Processes["MiniDrive"] = (MiniDriveProcess.MiniDriveProcess, {"maxDriveSpeed": 100})
+        Processes["MiniStatus"] = (MiniStatusProcess.MiniStatusProcess, {})
 
 WHEEL_RADIUS_M = 0.300/2
 WHEEL_TRACK_WIDTH_M = 0.730
