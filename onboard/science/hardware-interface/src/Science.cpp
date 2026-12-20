@@ -8,6 +8,7 @@ namespace {
 constexpr CanAddress payload(uint8_t device) {
     return {GroupID::Payload, device};
 }
+Heater *g_heater = nullptr;
 }  // namespace
 
 Science::Science(RoverCanMaster &can_master)
@@ -20,9 +21,17 @@ Science::Science(RoverCanMaster &can_master)
     m_.handle_ping     = [](uint8_t, uint8_t) {};
     m_.handle_br_int8  = [](uint8_t, uint8_t, std::span<const int8_t, 8>) {};
     m_.handle_br_int16 = [](uint8_t, uint8_t, std::span<const int16_t, 4>) {};
-    m_.handle_br_float = [](uint8_t, uint8_t, std::span<const float, 2>) {};
     m_.handle_br_data  = [](uint8_t, uint8_t, std::span<const uint8_t, 8>) {};
     m_.handle_br_data2 = [](uint8_t, uint8_t, std::span<const uint8_t, 8>) {};
+
+    g_heater = &heater;
+    m_.handle_br_float = [](uint8_t group_id, uint8_t device_id, std::span<const float, 2> data) {
+      if (group_id == GroupID::Payload && device_id == 0x04 && g_heater) {
+        g_heater->on_temperature(data[0]);
+      }
+    };
+
+
 
     m_.start_heartbeat(GroupID::Payload, DeviceID::DrillHeight);
     m_.start_listen();
@@ -30,6 +39,7 @@ Science::Science(RoverCanMaster &can_master)
 
 Science::~Science() {
     m_.stop_listen();
+    g_heater = nullptr;
     m_.stop_heartbeat(GroupID::Payload, DeviceID::DrillHeight);
 }
 

@@ -19,3 +19,11 @@ void Heater::set_heater_status(bool status) {
 bool Heater::get_heater_status() const {
   return this->status_;
 }
+
+void Heater::on_temperature(float temp) {
+  temperature_c_.store(temp);
+}
+
+float Heater::get_temperature_c() {
+  return temperature_c_.load();
+}
