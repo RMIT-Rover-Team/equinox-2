@@ -50,6 +50,10 @@ class StatusProcess(AbstractProcess):
             outgoing.setChar("G",COLOUR[1].to_bytes(1))
             outgoing.setChar("B",COLOUR[2].to_bytes(1))
 
+            print("Set Status to: ",COLOUR)
+
+            self.statusChannel.publish(outgoing)
+
 
             time.sleep(0.5)
 

@@ -109,18 +109,18 @@ class PDBProcess(AbstractProcess):
 
             # Copy the switch data
             for i in range(6):
-                self.PDBState["Switch"]["Current"][i] = msg.getFloat("Switch.Current")[i]
-                self.PDBState["Switch"]["Voltage"][i] = msg.getFloat("Switch.Voltage")[i]
-                self.PDBState["Switch"]["Power"][i] = msg.getFloat("Switch.Power")[i]
-                self.PDBState["Switch"]["Temp"][i] = msg.getFloat("Switch.Temp")[i]
-                self.PDBState["Switch"]["State"][i] = msg.getChar("Switch.State")[i]
+                self.PDBState["Switch"]["Current"][i] = msg.getFloat("Switch.Current",i)
+                self.PDBState["Switch"]["Voltage"][i] = msg.getFloat("Switch.Voltage",i)
+                self.PDBState["Switch"]["Power"][i] = msg.getFloat("Switch.Power",i)
+                self.PDBState["Switch"]["Temp"][i] = msg.getFloat("Switch.Temp",i)
+                self.PDBState["Switch"]["State"][i] = msg.getChar("Switch.State",i)
 
             for i in range(4):
-                self.PDBState["Buck"]["Current"][i] = msg.getFloat("Buck.Current")[i]
-                self.PDBState["Buck"]["Voltage"][i] = msg.getFloat("Buck.Voltage")[i]
-                self.PDBState["Buck"]["Power"][i] = msg.getFloat("Buck.Power")[i]
-                self.PDBState["Buck"]["Temp"][i] = msg.getFloat("Buck.Temp")[i]
-                self.PDBState["Buck"]["State"][i] = msg.getChar("Buck.State")[i]
+                self.PDBState["Buck"]["Current"][i] = msg.getFloat("Buck.Current",i)
+                self.PDBState["Buck"]["Voltage"][i] = msg.getFloat("Buck.Voltage",i)
+                self.PDBState["Buck"]["Power"][i] = msg.getFloat("Buck.Power",i)
+                self.PDBState["Buck"]["Temp"][i] = msg.getFloat("Buck.Temp",i)
+                self.PDBState["Buck"]["State"][i] = msg.getChar("Buck.State",i)
 
             # Update the condition and let connected devices know
             with self.waitCondition:
@@ -136,7 +136,7 @@ class PDBProcess(AbstractProcess):
 
         while True:
             #
-            oass
+            pass
 
 
 
