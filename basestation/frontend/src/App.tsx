@@ -41,9 +41,10 @@ function App() {
     <SocketProvider baseUrl={baseUrl} >
   		<CameraRoom>
         <Layout
-      		page={page}
-      		onPageChange={setPage}
-      		infoBoxes={infoBoxes}
+          page={page}
+          onPageChange={setPage}
+          infoBoxes={infoBoxes}
+          showNav={false}
         >
           {views[page]}
         </Layout>

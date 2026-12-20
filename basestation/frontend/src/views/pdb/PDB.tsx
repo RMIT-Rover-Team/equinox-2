@@ -62,7 +62,6 @@ function PDB() {
             <td>Power</td>
             <td>Temp</td>
             <td>Status</td>
-
           </tr>
           {switchRows.map((row) => (
             <tr key={row.channel} onClick={() => togglePdb("Buck", row.channel)}>

@@ -1,32 +1,52 @@
 .science__container {
   height: 100%;
   width: 100%;
-  background-color: var(--color-bg);
+  --grid-size: 65px;
+  --grid-line: rgb(0 0 0 / 0.04);
+  background-color: var(--palette-cream);
+  background-size: var(--grid-size) var(--grid-size);
+  background-image:
+     linear-gradient(to right, var(--grid-line) 2px, transparent 1px),
+     linear-gradient(to bottom, var(--grid-line) 2px, transparent 1px),
+     linear-gradient(45deg,  transparent calc(50% - 2px), var(--grid-line) 50%, transparent calc(50% + 2px)),
+    linear-gradient(-45deg, transparent calc(50% - 2px), var(--grid-line) 50%, transparent calc(50% + 2px));
 
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr) minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
-  gap: 8px;
-  padding: 1rem;
+  // gap: 8px;
+  // padding: 1rem;
 }
 
 .science__controlSection {
   grid-area: 1 / 1 / 2 / 2;
   display: grid;
   grid-template-rows: repeat(2, minmax(0, 1fr));
-  gap: var(--space-sm);
+  // gap: var(--space-sm);
   min-height: 0;
   min-width: 0;
   overflow: auto;
   container-type: inline-size;
   padding: 1rem;
   height: 100%;
-  background-color: var(--color-surface);
-  border-radius: var(--radius);
-  border: 1px solid var(--color-border);
-  border-color: var(--color-border);
+  background-color: var(--palette-rover-grey);
 }
 
+.tricolourBar {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 8px;
+      background: linear-gradient(
+        to right,
+        var(--palette-accent-red)       0 33%,
+        var(--palette-accent-yellow)    0 66%,
+        var(--palette-accent-blue)      0
+      );
+    }
+}
 .science__resultsSection {
   grid-area: 1 / 2 / 2 / 3;
   container-type: inline-size;
@@ -34,7 +54,7 @@
   overflow: auto;
   padding: var(--space-md);
   height: 100%;
-  background-color: var(--color-surface);
+  background-color: var(--palette-rover-grey);
   border-radius: var(--radius);
   border: 1px solid var(--color-border);
   border-color: var(--color-border);
@@ -47,9 +67,8 @@
 
 .stage, .temperaturePanel {
   padding: var(--space-md);
-  background: var(--color-bg);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
+  // border: 1px solid var(--color-border);
+  // border-radius: var(--radius);
 }
 
 .science__controlSection > h2 { margin: 0; }
@@ -172,6 +191,11 @@
   gap: var(--space-xs);
 }
 
+.tag {
+  background: var(--palette-ink); color: var(--palette-cream);
+  font: 600 0.625rem/1 var(--font-condensed); text-transform: uppercase;
+  padding: 2px 8px; border-radius: 999px;
+}
 .readout > span:first-child,
 .steps legend {
   color: var(--color-text-muted);
@@ -271,7 +295,7 @@
   .controls, .stageBody { gap: var(--space-sm); }
   .modeButton, .controlSection__instrumentBtn { padding-block: var(--space-xs); }
   .axisSteps.steps { grid-column: auto; }
-  .readout strong, .speedField { font-size: clamp(1.25rem, 5cqi, 2rem); }
+  .readout strong, .speedField { font-size: clamp(1.25rem,C5cqi, 2rem); }
 }
 
 .panelPicker { display: none; }

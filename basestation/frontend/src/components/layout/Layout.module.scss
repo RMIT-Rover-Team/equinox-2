@@ -6,6 +6,7 @@
 
 // Fills the remaining 1fr row; min-height: 0 lets views scroll instead of overflowing the page.
 .content {
+    grid-row: -2 / -1;
 	min-height: 0;
 	overflow: auto;
 }

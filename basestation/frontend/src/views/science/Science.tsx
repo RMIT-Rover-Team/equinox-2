@@ -58,7 +58,7 @@ function Science() {
           </button>
         ))}
       </div>
-      <section className={styles.science__controlSection}>
+      <section className={`${styles.science__controlSection} ${styles.tricolourBar}`}>
         <section
           className={styles.stage}
           data-stage="Extraction"
