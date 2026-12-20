@@ -11,7 +11,8 @@ class DualModeActuator {
 public:
     DualModeActuator(CanAddress velocity_addr,
                      CanAddress position_addr,
-                     RoverCanMaster &m);
+                     RoverCanMaster &m,
+                     std::shared_ptr<spdlog::logger> log = null_logger());
 
     void set_velocity(int16_t value);
     int16_t get_velocity() const;

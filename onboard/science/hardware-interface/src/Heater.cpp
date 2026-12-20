@@ -24,6 +24,6 @@ void Heater::on_temperature(float temp) {
   temperature_c_.store(temp);
 }
 
-float Heater::get_temperature_c() {
+float Heater::get_temperature_c() const {
   return temperature_c_.load();
 }

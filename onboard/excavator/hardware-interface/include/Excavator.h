@@ -7,10 +7,12 @@
 #include <common/VelocityActuator.h>
 #include <PaverMagnet.h>
 #include <universalcan/RoverCanMaster.h>
+#include <spdlog/spdlog.h>
 
 class Excavator {
 private:
     RoverCanMaster &m;
+    std::shared_ptr<spdlog::logger> log_;
 public:
     VelocityActuator boom_tilt;
     VelocityActuator rock_bucket_tilt;

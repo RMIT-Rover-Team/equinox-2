@@ -21,6 +21,13 @@ if(NOT TARGET UniversalCAN::linux)
     )
 endif()
 
+if(NOT TARGET Eq2::logger)
+    add_subdirectory(
+        ../../libs/logger
+        ${CMAKE_CURRENT_BINARY_DIR}/logger
+    )
+endif()
+
 #
 # Library
 #
@@ -35,4 +42,7 @@ add_library(Hardware::common ALIAS HardwareCommon)
 target_compile_features(HardwareCommon PUBLIC cxx_std_23)
 target_compile_options(HardwareCommon PRIVATE -Wall -Wextra -Wpedantic)
 target_include_directories(HardwareCommon PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
-target_link_libraries(HardwareCommon PUBLIC UniversalCAN::linux)
+target_link_libraries(HardwareCommon PUBLIC
+  UniversalCAN::linux
+  Eq2::logger
+)

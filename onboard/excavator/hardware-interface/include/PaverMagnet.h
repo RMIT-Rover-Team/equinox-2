@@ -1,7 +1,6 @@
 #pragma once
 #include <stdint.h>
-#include "universalcan/RoverCanMaster.h"
-#include "spdlog/spdlog.h"
+#include <universalcan/RoverCanMaster.h>
 
 class PaverMagnet {
 private:

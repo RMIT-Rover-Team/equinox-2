@@ -19,6 +19,13 @@ if(NOT TARGET Hardware::common)
     )
 endif()
 
+if(NOT TARGET Eq2::logger)
+    add_subdirectory(
+        ../../libs/logger
+        ${CMAKE_CURRENT_BINARY_DIR}/logger
+    )
+endif()
+
 #
 # Library
 #
@@ -27,20 +34,14 @@ add_library(ExcavatorHardwareInterface STATIC
     src/PaverMagnet.cpp
 )
 
-if(NOT TARGET spdlog::spdlog)
-    add_subdirectory(
-        ${CMAKE_CURRENT_SOURCE_DIR}/../../libs/spdlog
-        ${CMAKE_CURRENT_BINARY_DIR}/spdlog
-        EXCLUDE_FROM_ALL SYSTEM
-    )
-endif()
+
 
 target_compile_features(ExcavatorHardwareInterface PUBLIC cxx_std_23)
 target_compile_options(ExcavatorHardwareInterface PRIVATE -Wall -Wextra -Wpedantic)
 target_include_directories(ExcavatorHardwareInterface PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include)
 target_link_libraries(ExcavatorHardwareInterface PUBLIC
     Hardware::common
-    spdlog::spdlog
+    Eq2::logger
 )
 
 #

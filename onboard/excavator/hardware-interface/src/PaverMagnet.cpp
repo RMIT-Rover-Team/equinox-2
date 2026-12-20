@@ -1,5 +1,7 @@
 #include "PaverMagnet.h"
 #include <universalcan/CanTypes.h>
+#include <spdlog/spdlog.h>
+
 
 PaverMagnet::PaverMagnet(uint8_t device_id, RoverCanMaster &can_master) : device_id(device_id), can_master(can_master), status(false) {}
 

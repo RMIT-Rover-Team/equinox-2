@@ -8,8 +8,6 @@ char getch();
 void move_terminal_cursor_up(int lines);
 
 int main() {
-    spdlog::set_level(spdlog::level::off);
-
     std::cout << "Enter name of CAN interface: ";
     std::string can_interface;
     std::cin >> can_interface;
@@ -40,7 +38,7 @@ int main() {
                 worker.set_bucket_velocity(0);
                 worker.cv.notify_one();
                 break;
-            
+
             case 'w':
                 v = worker.get_excavator_velocity();
                 worker.set_excavator_velocity(v + 10);
