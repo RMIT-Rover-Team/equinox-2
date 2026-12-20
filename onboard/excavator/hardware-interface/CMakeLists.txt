@@ -20,24 +20,20 @@ if(NOT TARGET Hardware::common)
 endif()
 
 #
-# spdlog
-#
-include(FetchContent)
-FetchContent_Declare(spdlog
-    GIT_REPOSITORY https://github.com/gabime/spdlog.git
-    GIT_TAG v1.17.0
-    EXCLUDE_FROM_ALL
-    SYSTEM
-)
-FetchContent_MakeAvailable(spdlog)
-
-#
 # Library
 #
 add_library(ExcavatorHardwareInterface STATIC
     src/Excavator.cpp
     src/PaverMagnet.cpp
 )
+
+if(NOT TARGET spdlog::spdlog)
+    add_subdirectory(
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../libs/spdlog
+        ${CMAKE_CURRENT_BINARY_DIR}/spdlog
+        EXCLUDE_FROM_ALL SYSTEM
+    )
+endif()
 
 target_compile_features(ExcavatorHardwareInterface PUBLIC cxx_std_23)
 target_compile_options(ExcavatorHardwareInterface PRIVATE -Wall -Wextra -Wpedantic)
