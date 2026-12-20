@@ -1,0 +1,22 @@
+
+Name: PDB@$BASESTATION
+Priority: 7
+
+
+RequestFormat {
+    # The Target Device (S = Switch, B = Buck)
+    Target: char
+
+    # The Channel
+    Channel: char
+
+    # The Value [0/1]
+    SetValue: char
+    
+}
+
+
+# This is used for transactional communications in the same format as above
+ResponseFormat {
+
+}

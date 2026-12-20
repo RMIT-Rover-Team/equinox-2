@@ -39,11 +39,9 @@ class HealthProcess(AbstractProcess):
         lastSeenID = 0
         while True:
             # Wait for the condition
-            print("Handler Run")
             with self.waitCondition:
                 self.waitCondition.wait_for(lambda: self.latestID > lastSeenID) # Threads wait here until the main thread tells us to
                 lastSeenID = self.latestID
-            print("Progress")
 
             OutgoingJSON = {}
             for host in self.HostStats:

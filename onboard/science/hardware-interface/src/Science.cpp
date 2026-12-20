@@ -11,9 +11,9 @@ constexpr CanAddress payload(uint8_t device) {
 Heater *g_heater = nullptr;
 }  // namespace
 
-Science::Science(RoverCanMaster &can_master)
+Science::Science(RoverCanMaster &can_master, const char* drillCanInterface)
     : m_(can_master)
-    , drill(payload(DeviceID::DrillHeight), payload(DeviceID::DrillMotor), can_master)
+    , drill(payload(DeviceID::DrillHeight), drillCanInterface, can_master)
     , microscope(payload(DeviceID::MicroscopeHeight), payload(DeviceID::MicroscopeLateral), can_master)
     , heater(payload(DeviceID::Heater), can_master) {
     // Every handler must be set before listening starts: unset ones are
@@ -50,4 +50,5 @@ void Science::estop() {
                            DeviceID::Heater}) {
         m_.estop(GroupID::Payload, device);
     }
+
 }

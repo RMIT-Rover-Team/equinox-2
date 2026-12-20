@@ -1,7 +1,7 @@
 #include "ArmPayload.h"
 
 ArmPayload::ArmPayload(GenericCan &can_bus)
-  : can_bus(can_bus), can_master(can_bus, 0x0),
+  : can_bus(can_bus), can_master(can_bus),
     motors(std::array<MyActuatorMotor, 6>{
         MyActuatorMotor(1, &can_bus),
         MyActuatorMotor(2, &can_bus),

@@ -1,9 +1,9 @@
 #pragma once
 #include "EndEffector.h"
 #include "MyActuatorMotor.h"
-#include "GenericCan.h"
-#include "SocketCanWrapper.h"
-#include "RoverCanMaster.h"
+#include <universalcan/GenericCan.h>
+#include <universalcan/SocketCAN.h>
+#include <universalcan/RoverCanMaster.h>
 #include <array>
 
 class ArmPayload {

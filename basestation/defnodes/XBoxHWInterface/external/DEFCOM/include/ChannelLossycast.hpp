@@ -30,5 +30,6 @@ class LossyCastSubscriber{
         ~LossyCastSubscriber();
 
         MessageStructure subscribe();
+        MessageStructure subscribe(int strictOrdering);
 
 };

@@ -25,7 +25,7 @@ const double jointScales[6] = {
     -1,
     1,
     -1,
-    -1,
+    1,
     1,
     -1
 };
@@ -34,7 +34,7 @@ const double jointOffsets[6] = {
     0,
     180,
     0,
-    0,
+    -45,
     0,
     0
 };
