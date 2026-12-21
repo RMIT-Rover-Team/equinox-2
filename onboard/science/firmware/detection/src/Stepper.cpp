@@ -28,7 +28,15 @@ void Stepper::move_steps(int16_t steps) {
   // Relative to the current target, so a command that arrives mid-move adds
   // to that move. After a stop (estop or limit switch) the target equals the
   // position, so the next move starts from where the axis actually is.
-  target_ += steps;
+
+  // If target is zero, that is an immediate halt command
+  if (steps == 0){
+    target_ = position_;
+  }
+  else {
+    target_ += steps;
+  }
+  
 }
 
 void Stepper::stop() {

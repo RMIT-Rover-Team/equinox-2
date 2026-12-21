@@ -65,7 +65,7 @@ void setup() {
 // Serial, and, if TemperatureBroadcastEnabled, broadcasts it as BrFloat from
 // TemperatureDeviceId per the CAN standard. Slot 0 is this board's
 // temperature; slot 1 (Temp 1) has no sensor here, so it's sent as NAN.
-void report_temperature() {
+float report_temperature() {
   static uint32_t last_report_ms = 0;
   const uint32_t now = millis();
   if (now - last_report_ms < BoardConfig::TemperatureBroadcastPeriodMs) return;
@@ -79,10 +79,12 @@ void report_temperature() {
   if (BoardConfig::TemperatureBroadcastEnabled) {
     can_slave->br_float(GroupID::Payload, BoardConfig::TemperatureDeviceId, values);
   }
+  return values[0];
 }
 
 void loop() {
   can_slave->noBlockListenTick();
   drill_stepper.tick();
-  report_temperature();
+  float temp = report_temperature();
+  heater.tick(temp);
 }
