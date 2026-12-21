@@ -4,6 +4,8 @@
 #include "FlexibleMessageStructure.hpp"
 #include <string>
 
+
+
 class LossyCastPublisher{
     private:
         ConnectionSpecification definition;

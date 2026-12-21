@@ -7,6 +7,12 @@ import time
 import os
 import struct
 
+
+def _portToMulticastIP(port):
+    # We split the port into 2 bytes, and then convert to a string
+    return "239.0." + str((port >> 8) & 0xFF) + "." + str(port & 0xFF)
+
+
 class LossyCastPublisher:
     #Initialise with the message structure definition (defcom file) and a function pointer
     #The function must be of the type:  void function(MessageStructure request, MessageStructure response)
@@ -16,7 +22,8 @@ class LossyCastPublisher:
         if self._definition.RequestMessageFormat.totalSize > 1000:
             raise Exception('Message size too large for UDP')
         
-        self._con = udpsend(self._definition.ResolvedIP, self._definition.NumericPort, self._definition.RequestMessageFormat.totalSize + 8)
+        self._con = udpsend(self._definition.ResolvedIP, self._definition.NumericPort, 
+                            self._definition.RequestMessageFormat.totalSize + 8, _portToMulticastIP(self._definition.NumericPort))
 
         self.sequence = 63
 
@@ -50,7 +57,8 @@ class LossyCastSubscriber:
             raise Exception('Message size too large for UDP')
 
         #Connect to the server
-        self._con = udpget(self._definition.ResolvedIP, self._definition.NumericPort, self._definition.RequestMessageFormat.totalSize + 8)
+        self._con = udpget(self._definition.ResolvedIP, self._definition.NumericPort,
+                            self._definition.RequestMessageFormat.totalSize + 8, _portToMulticastIP(self._definition.NumericPort))
 
         self.lastSequence = 0
         

@@ -4,6 +4,8 @@
 #include "FlexibleMessageStructure.hpp"
 #include <string>
 
+
+
 class LossyCastPublisher{
     private:
         ConnectionSpecification definition;
@@ -30,5 +32,6 @@ class LossyCastSubscriber{
         ~LossyCastSubscriber();
 
         MessageStructure subscribe();
+        MessageStructure subscribe(int strictOrdering);
 
 };
