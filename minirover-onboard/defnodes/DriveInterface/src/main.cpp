@@ -33,7 +33,7 @@ class DriveNode {
         }
 
         void telemThread(){
-            LossyCastPublisher telem("COMFILES/DriveStatus.defcom");
+            LossyCastPublisher telem("COMFILES/MiniDriveStatus.defcom");
             std:cout << "Drive Telem Thread Started" << std::endl;
 
             while (true){
@@ -60,7 +60,7 @@ class DriveNode {
         }
 
         void run(){
-            LossyCastSubscriber control("COMFILES/Drive.defcom");
+            LossyCastSubscriber control("COMFILES/MiniDrive.defcom");
             std::cout << "Drive Control Thread Started" << std::endl;
 
 

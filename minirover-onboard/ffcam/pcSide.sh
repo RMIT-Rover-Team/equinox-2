@@ -1,0 +1,1 @@
+ffplay   -fflags nobuffer   -flags low_delay   -framedrop   -sync ext   -max_delay 0   -probesize 32   -analyzeduration 0   -vf "setpts=0,hflip,vflip"  -f mpegts   "udp://0.0.0.0:5000?fifo_size=1024&overrun_nonfatal=1"

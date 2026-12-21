@@ -4,7 +4,7 @@ project(MyNode LANGUAGES CXX)
 add_subdirectory(external/DEFCOM)
 
 add_subdirectory(
-    ../../hardware-interfaces/drive
+    ../../hardware-interfaces/minidrive
     hardwareInterface_build
 )
 
@@ -16,6 +16,7 @@ target_link_libraries(DriveInterface
     PRIVATE
         DEFCOM
         hardwareInterface
+        wiringPi
 )
 
 target_include_directories(DriveInterface
