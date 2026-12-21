@@ -22,7 +22,7 @@ ColourConfig = {
 }
 
 
-class StatusProcess(AbstractProcess):
+class MiniStatusProcess(AbstractProcess):
     def __init__(self) -> None:
 
         # Start the listener for drive
@@ -39,7 +39,7 @@ class StatusProcess(AbstractProcess):
 
             # Check the status of the rover
             if (self.globalProcessDict["MiniDrive"].Enabled):
-                if (self.globalProcessDict["MiniDrive"].leftSpeed != 0) or (self.globalProcessDict["MiniDrive"].rightSpeed != 0):
+                if (abs(self.globalProcessDict["MiniDrive"].leftSetSpeed) > 1.0) or (abs(self.globalProcessDict["MiniDrive"].rightSetSpeed) > 1.0):
                     COLOUR = ColourConfig["MOTION"]
                 else:
                     COLOUR = ColourConfig["SAFE"]
@@ -49,6 +49,10 @@ class StatusProcess(AbstractProcess):
             outgoing.setChar("R",COLOUR[0].to_bytes(1))
             outgoing.setChar("G",COLOUR[1].to_bytes(1))
             outgoing.setChar("B",COLOUR[2].to_bytes(1))
+
+            print("Set Mini Status to: ",COLOUR)
+
+            self.statusChannel.publish(outgoing)
 
 
             time.sleep(0.5)

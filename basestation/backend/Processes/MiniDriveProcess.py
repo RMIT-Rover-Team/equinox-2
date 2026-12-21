@@ -34,6 +34,8 @@ class MiniDriveProcess(AbstractProcess):
         # Returned Telem Values
         self.leftSpeed = 0
         self.rightSpeed = 0
+        self.leftSetSpeed = 0
+        self.rightSetSpeed = 0
         self.leftPosition = 0
         self.rightPosition = 0
         self.DriveMode = 0
@@ -119,6 +121,9 @@ class MiniDriveProcess(AbstractProcess):
             rightSpeed = msg.getFloat("R_Stick_Y") * self.maxDriveSpeed
             outgoing.setFloat("LeftSpeed", leftSpeed*-1)
             outgoing.setFloat("RightSpeed", rightSpeed*-1)
+
+            self.leftSetSpeed = leftSpeed
+            self.rightSetSpeed = rightSpeed
 
             # If Y is pressed, we switch drive Mode
             self.SelectedDriveMode.update(msg.getChar("Y_Button")[0])
