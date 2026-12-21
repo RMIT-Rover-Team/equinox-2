@@ -109,6 +109,7 @@ class MiniDriveProcess(AbstractProcess):
         while True:
             # Get Message
             msg = self.controllerChannel.subscribe(0)
+            #print("MSG!")
             # Start Outgoing Message
             outgoing = self.driveChannel.getNewMessageObject()
 
