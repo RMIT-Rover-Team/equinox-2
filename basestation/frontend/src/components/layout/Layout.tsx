@@ -19,8 +19,8 @@ function Layout({ page, onPageChange, infoBoxes, showNav = true, children }: Lay
 		<div className={styles.layout}>
       {showNav && <Banner pageName={page} infoBoxes={infoBoxes} />}
       {showNav && <Navbar page={page} onPageChange={onPageChange} />}
-      {/*<main className={styles.content}>{children}</main>*/}
-      <main className={styles.content}><Science/></main>
+      <main className={styles.content}>{children}</main>
+      {/*<main className={styles.content}><Science/></main>*/}
 		</div>
 	);
 }

@@ -44,7 +44,7 @@ function App() {
           page={page}
           onPageChange={setPage}
           infoBoxes={infoBoxes}
-          showNav={false}
+          // showNav={false}
         >
           {views[page]}
         </Layout>

@@ -10,8 +10,13 @@ type NavbarProps = {
 function Navbar({ page, onPageChange }: NavbarProps) {
 	return (
 		<nav className={styles.navbar}>
-			{pages.map((name) => (
-				<button
+      <button
+        className={styles.button}>
+        <img src="/drive.svg" alt="Drive" width={32} height={32} />
+        Drive
+        </button>
+      {pages.map((name) => (
+        <button
 					key={name}
 					className={styles.button}
 					aria-current={name === page ? 'page' : undefined}

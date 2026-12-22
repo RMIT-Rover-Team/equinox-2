@@ -20,7 +20,7 @@ function Banner({ pageName, infoBoxes }: BannerProps) {
 				<div className={styles.marker}></div>
 				<div>
 					<h1 className={styles.pageName} >
-						RMIT ROVER TEAM - {pageName}
+						{pageName}
 					</h1>
 				</div>
 			</div>

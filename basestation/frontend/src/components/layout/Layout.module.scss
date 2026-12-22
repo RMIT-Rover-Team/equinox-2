@@ -1,12 +1,19 @@
 .layout {
 	display: grid;
-	grid-template-rows: auto auto 1fr;
+  grid-template-areas:
+  "banner  banner"
+  "nav     content";
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
 	height: 100svh;
+
+  > header { grid-area: banner; }
+  > nav    { grid-area: nav; }
 }
 
 // Fills the remaining 1fr row; min-height: 0 lets views scroll instead of overflowing the page.
 .content {
-    grid-row: -2 / -1;
+  grid-area: content;
 	min-height: 0;
 	overflow: auto;
 }

@@ -1,6 +1,6 @@
 .navbar {
   display: flex;
-  justify-content: center;
+  flex-direction: column;
   gap: var(--space-sm);
   padding: var(--space-sm) var(--space-md);
   border-bottom: 1px solid var(--color-border);
