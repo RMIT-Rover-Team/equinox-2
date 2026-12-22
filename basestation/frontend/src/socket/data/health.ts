@@ -1,12 +1,9 @@
-// host = message.getString("Hostname")
-// timestamp = message.getFloat("Timestamp")
-// cpu = message.getFloat("CPUUsage")
-// mem = message.getFloat("MemoryUsage")
-// temp = message.getFloat("Temperature")
-export type HealthReceive = {
-  host: String;
-  timestamp: number;
-  cpu: number;
-  mem: number;
-  temp: number;
-}
+export type HostHealth = {
+  Ping: number;
+  CPU: number;
+  Memory: number;
+  Temperature: number;
+  LastSeen: number;
+};
+
+export type HealthReceive = Record<string, HostHealth>;
