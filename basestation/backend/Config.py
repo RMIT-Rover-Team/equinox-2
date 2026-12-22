@@ -28,7 +28,7 @@ if len(sys.argv) < 2:
 
 # Base Processes
 Processes = {
-    "Drive": (DriveProcess.DriveProcess, {"maxDriveSpeed": 100}),
+    "Drive": (DriveProcess.DriveProcess, {"maxDriveSpeed": 200}),
     "IMU": (IMUProcess.IMUProcess, {}),
     "Health": (HealthProcess.HealthProcess, {}),
     "Status": (StatusProcess.StatusProcess, {}),
