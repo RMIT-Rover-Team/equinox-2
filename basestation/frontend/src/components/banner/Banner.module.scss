@@ -53,3 +53,16 @@
 	font-family: var(--font-mono);
 	font-size: var(--font-size-lg);
 }
+
+.hostStats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-xs) var(--space-md);
+	font-family: var(--font-mono);
+}
+
+// Host has stopped replying
+.infoBox[data-stale="true"] {
+	opacity: 0.6;
+	border-color: var(--color-danger);
+}
