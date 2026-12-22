@@ -1,8 +1,23 @@
 # Launch File - Specifies the order and delay after each node launch
 Nodes {
+    PDB {
+        Order: 3
+        PostDelay: 0.5
+        Args: [can1]
+    }
+    StatusIndicator {
+        Order: 2
+        PostDelay: 0.5
+        Args: []
+    }
     DriveInterface {
-        Order: 0
-        PostDelay: 0.1
+        Order: 4
+        PostDelay: 0.5
+        Args: [can0]
+    }
+    HealthMon {
+        Order: 1
+        PostDelay: 0.5
         Args: []
     }
 }

@@ -16,6 +16,7 @@ target_link_libraries(DriveInterface
     PRIVATE
         DEFCOM
         hardwareInterface
+        wiringPi
 )
 
 target_include_directories(DriveInterface

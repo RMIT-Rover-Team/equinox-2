@@ -65,6 +65,7 @@ class PDBProcess(AbstractProcess):
             print("Progress")
 
             # Send a message
+            #print(self.PDBState)
             try:
                 Connection.send(json.dumps(
                     self.PDBState
@@ -113,14 +114,14 @@ class PDBProcess(AbstractProcess):
                 self.PDBState["Switch"]["Voltage"][i] = msg.getFloat("Switch.Voltage",i)
                 self.PDBState["Switch"]["Power"][i] = msg.getFloat("Switch.Power",i)
                 self.PDBState["Switch"]["Temp"][i] = msg.getFloat("Switch.Temp",i)
-                self.PDBState["Switch"]["State"][i] = msg.getChar("Switch.State",i)
+                self.PDBState["Switch"]["State"][i] = msg.getChar("Switch.State",i)[0]
 
             for i in range(4):
                 self.PDBState["Buck"]["Current"][i] = msg.getFloat("Buck.Current",i)
                 self.PDBState["Buck"]["Voltage"][i] = msg.getFloat("Buck.Voltage",i)
                 self.PDBState["Buck"]["Power"][i] = msg.getFloat("Buck.Power",i)
                 self.PDBState["Buck"]["Temp"][i] = msg.getFloat("Buck.Temp",i)
-                self.PDBState["Buck"]["State"][i] = msg.getChar("Buck.State",i)
+                self.PDBState["Buck"]["State"][i] = msg.getChar("Buck.State",i)[0]
 
             # Update the condition and let connected devices know
             with self.waitCondition:

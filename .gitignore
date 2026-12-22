@@ -241,3 +241,11 @@ dist-ssr
 
 # PlatformIO build
 .pio/
+
+*.pyc
+*.cmake
+CMakeCache.txt
+**CMakeFiles
+
+*.o
+*.d
