@@ -116,7 +116,7 @@ class ServerChannel:
 
 
 class ClientChannel:
-    def __init__(self, defComFile: str):
+    def __init__(self, defComFile: str, timeoutMS: int = 0):
         self._definition: _ConnectionSpecification = _loadConfFile(defComFile)
 
         #Connect to the server
@@ -127,6 +127,10 @@ class ClientChannel:
         else:
             self._con = _clientTCPCon(self._definition.ResolvedIP, self._definition.NumericPort)
             print("Connected TCP to {} port {}".format(self._definition.ResolvedIP, self._definition.NumericPort))
+
+        # Check if we need to set a timeout
+        if timeoutMS > 0:
+            self._con.setTimeout(timeoutMS)
 
     #Get a request to be filled in
     def getNewRequestObject(self) -> MessageStructure:

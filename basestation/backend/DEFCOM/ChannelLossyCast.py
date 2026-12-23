@@ -50,7 +50,7 @@ class LossyCastPublisher:
 
 
 class LossyCastSubscriber:
-    def __init__(self, defComFile: str):
+    def __init__(self, defComFile: str, timeoutMS: int = 0):
         self._definition: _ConnectionSpecification = _loadConfFile(defComFile)
 
         if self._definition.RequestMessageFormat.totalSize > 1000:
@@ -61,6 +61,10 @@ class LossyCastSubscriber:
                             self._definition.RequestMessageFormat.totalSize + 8, _portToMulticastIP(self._definition.NumericPort))
 
         self.lastSequence = 0
+
+        # Set up receive timeout if applicable
+        if timeoutMS > 0:
+            self._con.setTimeout(timeoutMS)
         
 
     def subscribe(self, strictOrdering=False) -> MessageStructure:

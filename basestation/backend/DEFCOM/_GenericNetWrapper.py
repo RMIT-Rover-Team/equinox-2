@@ -115,3 +115,6 @@ class genericNetWrapper:
           socket.IP_TOS,
           priMap[priority]
       )
+
+  def setTimeout(self, timeout: int):
+    self.SOCK.settimeout(timeout/1000)

@@ -99,3 +99,6 @@ class udpget:
 
     def close(self):
         self.SOCK.close()
+
+    def setTimeout(self, timeout: int):
+        self.SOCK.settimeout(timeout/1000)

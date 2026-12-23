@@ -2,6 +2,7 @@
 
 //Include your channel type(s)
 #include <ChannelLossycast.hpp> 
+#include <DefComExceptions.hpp>
 #include "torque_handler.hpp"
 #include <thread>
 #include <chrono>
@@ -9,6 +10,8 @@
 //#include <ChannelTransactional.hpp>
 using std::cout;
 using std::endl;
+
+#define DriveMSGTimeoutMS 300
 
 class DriveNode {
     private:
@@ -60,7 +63,7 @@ class DriveNode {
         }
 
         void run(){
-            LossyCastSubscriber control("COMFILES/MiniDrive.defcom");
+            LossyCastSubscriber control("COMFILES/MiniDrive.defcom", DriveMSGTimeoutMS );
             std::cout << "Drive Control Thread Started" << std::endl;
 
 
@@ -68,35 +71,46 @@ class DriveNode {
             std::thread telemThread = std::thread(&DriveNode::telemThread, this);
 
             while (true){
-                MessageStructure msg = control.subscribe();
+                try {
+                    MessageStructure msg = control.subscribe();
 
-                if (msg.getChar("EStop")){
-                    std::cout << "EStop!" << std::endl;
-                    this->handler->estop();
-                }
-                else if (msg.getChar("Calibrate")){
-                    std::cout << "Calibrate!" << std::endl;
-                    this->handler->calibrate();
-                }
+                    if (msg.getChar("EStop")){
+                        std::cout << "EStop!" << std::endl;
+                        this->handler->estop();
+                    }
+                    else if (msg.getChar("Calibrate")){
+                        std::cout << "Calibrate!" << std::endl;
+                        this->handler->calibrate();
+                    }
 
-                // Handle swapping
-                if ((msg.getChar("Enable") == 1) && (lastEnable == 0)){
-                    std::cout << "Enable!" << std::endl;
-                    this->handler->enable();
-                    lastEnable = 1;
-                }
-                else if ((msg.getChar("Enable") == 0) && (lastEnable == 1)){
-                    std::cout << "Disable!" << std::endl;
-                    this->handler->disable();
-                    lastEnable = 0;
-                }
+                    // Handle swapping
+                    if ((msg.getChar("Enable") == 1) && (lastEnable == 0)){
+                        std::cout << "Enable!" << std::endl;
+                        this->handler->enable();
+                        lastEnable = 1;
+                    }
+                    else if ((msg.getChar("Enable") == 0) && (lastEnable == 1)){
+                        std::cout << "Disable!" << std::endl;
+                        this->handler->disable();
+                        lastEnable = 0;
+                    }
 
-                // Set the Drive Mode
-                lastDriveMode = msg.getChar("DriveMode");
-                this->handler->setMode((TorqueDriveMode)lastDriveMode);
+                    // Set the Drive Mode
+                    lastDriveMode = msg.getChar("DriveMode");
+                    this->handler->setMode((TorqueDriveMode)lastDriveMode);
 
-                // Set the Speed
-                this->handler->setSpeed(msg.getFloat("LeftSpeed"), msg.getFloat("RightSpeed"));
+                    // Set the Speed
+                    if (lastEnable){
+                        this->handler->setSpeed(msg.getFloat("LeftSpeed"), msg.getFloat("RightSpeed"));
+                    }
+                    else {
+                        this->handler->setSpeed(0,0);
+                    }
+                }
+                catch (const TimeoutException&){
+                    std::cout << "Connection Timeout, Stopping!" << std::endl;
+                    this->handler->setSpeed(0,0);
+                }
 
             }
         }

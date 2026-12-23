@@ -123,7 +123,7 @@ class MulticastPublisher:
 
 
 class MulticastSubscriber:
-    def __init__(self, defComFile: str):
+    def __init__(self, defComFile: str, timeoutMS: int = 0):
         self._definition: _ConnectionSpecification = _loadConfFile(defComFile)
 
         #Connect to the server
@@ -134,6 +134,10 @@ class MulticastSubscriber:
         else:
             self._con = _clientTCPCon(self._definition.ResolvedIP, self._definition.NumericPort)
             print("Connected TCP to {} port {}".format(self._definition.ResolvedIP, self._definition.NumericPort))
+
+        # Set up receive timeout if applicable
+        if timeoutMS > 0:
+            self._con.setTimeout(timeoutMS)
         
 
     def subscribe(self) -> MessageStructure:
