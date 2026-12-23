@@ -2,6 +2,7 @@
 
 //Include your channel type(s)
 #include <ChannelLossycast.hpp> 
+#include <DefComExceptions.hpp>
 #include "torque_handler.hpp"
 #include <thread>
 #include <chrono>
