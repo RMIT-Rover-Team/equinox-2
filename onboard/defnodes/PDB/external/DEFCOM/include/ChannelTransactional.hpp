@@ -54,7 +54,7 @@ class TXServerChannel {
 
 class TXClientChannel {
     public:
-        TXClientChannel(std::string defComFile);
+        TXClientChannel(std::string defComFile, int timeoutMS = 0);
         ~TXClientChannel();
 
         //Message Creator

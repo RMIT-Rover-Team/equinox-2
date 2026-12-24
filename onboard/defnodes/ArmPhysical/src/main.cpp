@@ -2,6 +2,7 @@
 
 //Include your channel type(s)
 #include <ChannelLossycast.hpp> 
+#include <DefComExceptions.hpp>
 //#include <ChannelMulticast.hpp>
 //#include <ChannelTransactional.hpp>
 
@@ -155,7 +156,7 @@ class ArmNode {
 
         void run(){
             //Connect to the channel
-            LossyCastSubscriber subscriber("COMFILES/ArmControl.defcom");
+            LossyCastSubscriber subscriber("COMFILES/ArmControl.defcom", 500);
             std::cout << "Arm Control Thread Started" << std::endl;
 
 
@@ -165,28 +166,40 @@ class ArmNode {
             
             
             while (true){
-                MessageStructure myMessage = subscriber.subscribe();
+                try {
+                    MessageStructure myMessage = subscriber.subscribe();
+                    
 
-                //Get all the joint angles
-                for (int i = 0; i < 6; i++) {
-                    double angle = 180.0*(myMessage.getFloat("jointSetValues",i)/3.141592);
-                    printf("Set J%i to %lf Raw %lf\n", i, angle,myMessage.getFloat("jointSetValues",i));
+                    //Get all the joint angles
+                    for (int i = 0; i < 6; i++) {
+                        double angle = 180.0*(myMessage.getFloat("jointSetValues",i)/3.141592);
+                        printf("Set J%i to %lf Raw %lf\n", i, angle,myMessage.getFloat("jointSetValues",i));
 
-                    // Get the movement type
-                    char movementType = myMessage.getChar("movementType");
-                    //printf("Movement type %i\n",movementType);
-                    if (movementType == 'V'){
-                        myMotors[i]->setVelocity(angle);
-                    }
-                    else if (movementType == 'P'){
-                        if (angle < jointMinimums[i]){
-                            angle = jointMinimums[i];
+                        // Get the movement type
+                        char movementType = myMessage.getChar("movementType");
+                        //printf("Movement type %i\n",movementType);
+                        if (movementType == 'V'){
+                            myMotors[i]->setVelocity(angle);
                         }
-                        else if (angle > jointMaximums[i]){
-                            angle = jointMaximums[i];
+                        else if (movementType == 'P'){
+                            if (angle < jointMinimums[i]){
+                                angle = jointMinimums[i];
+                            }
+                            else if (angle > jointMaximums[i]){
+                                angle = jointMaximums[i];
+                            }
+                            myMotors[i]->setPosition((angle * jointScales[i]) + jointOffsets[i]);
                         }
-                        myMotors[i]->setPosition((angle * jointScales[i]) + jointOffsets[i]);
                     }
+                }
+                catch (const TimeoutException&){
+                    std::cout << "Arm Control Timeout!" << std::endl;
+                    
+                    // Stop all motors
+                    for (int i = 0; i < 6; i++) {
+                        myMotors[i]->setVelocity(0);
+                    }
+
                 }
 
             }

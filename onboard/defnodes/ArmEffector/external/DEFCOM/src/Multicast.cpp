@@ -1,5 +1,6 @@
 #include "comms/Multicast.hpp"
 #include "comms/GenericNetWrapper.hpp"
+#include "DefComExceptions.hpp"
 
 udpsend::udpsend(const std::string& ip, int port, int buff_size, std::string MCAST_GRP) {
     addr.sin_family = AF_INET;
@@ -43,7 +44,7 @@ udpsend::udpsend(const std::string& ip, int port, int buff_size, std::string MCA
 
 void udpsend::setPriority(int priority) {
     if (priority > 7){
-        throw std::runtime_error("Priority must be between 0 and 7");
+        PriorityException();
     }
     // Set the priority
     unsigned char tos = priMap[priority];
@@ -97,6 +98,10 @@ udpget::udpget(const std::string& ip, int port, int buff_size, std::string MCAST
 
 unsigned char* udpget::getdat() {
     ssize_t len = recv(sock, buffer, buff_size, 0);
+
+    if (len < 0){
+        throw TimeoutException();
+    }
     return buffer;
 }
 
@@ -129,4 +134,12 @@ void udpget::join_multicast_all_interfaces(const std::string& group_ip) {
     }
 
     freeifaddrs(ifaddr);
+}
+
+void udpget::setTimeout(int ms) {
+    struct timeval timeout;
+    timeout.tv_sec = ms / 1000;
+    timeout.tv_usec = (ms % 1000) * 1000; // Remaining usec from ms
+
+    setsockopt(sock, SOL_SOCKET, SO_RCVTIMEO, &timeout, sizeof(timeout));
 }

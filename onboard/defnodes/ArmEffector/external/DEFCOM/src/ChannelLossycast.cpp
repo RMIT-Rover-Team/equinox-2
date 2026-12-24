@@ -47,7 +47,7 @@ void LossyCastPublisher::publish(MessageStructure requestData){
 }
 
 
-LossyCastSubscriber::LossyCastSubscriber(std::string filePath){
+LossyCastSubscriber::LossyCastSubscriber(std::string filePath, int timeoutMS){
     this->definition = loadConfFile(filePath);
 
     if (this->definition.RequestMessageFormat.totalSize > 1000){
@@ -57,6 +57,11 @@ LossyCastSubscriber::LossyCastSubscriber(std::string filePath){
     sock = new udpget(this->definition.ResolvedIP, this->definition.NumericPort, 
         this->definition.RequestMessageFormat.totalSize + 8, _portToMulticastIP(this->definition.NumericPort));
     lastSequence = 0;
+
+    // Set the timeout if applicable
+    if (timeoutMS > 0){
+        sock->setTimeout(timeoutMS);
+    }
 }
 
 LossyCastSubscriber::~LossyCastSubscriber(){

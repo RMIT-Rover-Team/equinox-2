@@ -59,7 +59,7 @@ class MulticastPublisher {
 
 class MulticastSubscriber {
     public:
-        MulticastSubscriber(std::string defComFile);
+        MulticastSubscriber(std::string defComFile, int timeoutMS = 0);
         ~MulticastSubscriber();
 
         //Request

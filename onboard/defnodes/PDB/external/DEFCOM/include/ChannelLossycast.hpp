@@ -28,7 +28,7 @@ class LossyCastSubscriber{
         int lastSequence = 0;
 
     public:
-        LossyCastSubscriber(std::string filePath);
+        LossyCastSubscriber(std::string filePath, int timeoutMS = 0);
         ~LossyCastSubscriber();
 
         MessageStructure subscribe();

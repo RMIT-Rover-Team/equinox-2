@@ -108,7 +108,7 @@ class DriveNode {
                     }
                 }
                 catch (const TimeoutException&){
-                    std::cout << "Connection Timeout, Stopping!" << std::endl;
+                    std::cout << "Mini Drive Connection Timeout, Stopping!" << std::endl;
                     this->handler->setSpeed(0,0);
                 }
 

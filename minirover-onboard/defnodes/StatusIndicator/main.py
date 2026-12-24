@@ -4,6 +4,7 @@
 #from DEFCOM import ChannelTransactional
 #from DEFCOM import ChannelMulticast
 from DEFCOM import ChannelLossyCast
+from DEFCOM import DefComExceptions
 
 import board
 import adafruit_dotstar as dotstar
@@ -12,16 +13,22 @@ import adafruit_dotstar as dotstar
 class statusLampHandler:
     def __init__(self):
         # Init a DEFCOM Channel
-        self.channel = ChannelLossyCast.LossyCastSubscriber("COMFILES/MiniStatusIndicator.defcom")
+        self.channel = ChannelLossyCast.LossyCastSubscriber("COMFILES/MiniStatusIndicator.defcom", 1000)
         
         self.pixels = dotstar.DotStar(board.D25, board.D7, 10, brightness=0.8, auto_write=True)
         self.pixels.fill((255, 255, 255)) # SAFE
 
     def run(self):
         while True:
-            message = self.channel.subscribe()
+            try:
+                message = self.channel.subscribe()
+                self.pixels.fill((message.getChar('R')[0], message.getChar('G')[0], message.getChar('B')[0]))
+            except DefComExceptions.TimeoutException:
+                print("Status Mini Timeout")
+                self.pixels.fill((255, 0, 0))
 
-            self.pixels.fill((message.getChar('R')[0], message.getChar('G')[0], message.getChar('B')[0]))
+
+            
 
        
 

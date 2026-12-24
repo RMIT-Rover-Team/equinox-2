@@ -162,7 +162,7 @@ void MulticastPublisher::publish(MessageStructure requestData){
 
 
 // Client Stuff
-MulticastSubscriber::MulticastSubscriber(std::string defComFile){
+MulticastSubscriber::MulticastSubscriber(std::string defComFile, int timeoutMS){
     //Load the comms definitions
     this->definition = loadConfFile(defComFile);
 
@@ -175,6 +175,11 @@ MulticastSubscriber::MulticastSubscriber(std::string defComFile){
         this->con = new TCPClientCon(this->definition.ResolvedIP, this->definition.NumericPort);
         this->con->setPriority(this->definition.Priority);
         std::cout << "Connected TCP to " << this->definition.ResolvedIP << ":" << this->definition.NumericPort << std::endl;
+    }
+
+    // Add timeout if applicable
+    if (timeoutMS > 0){
+        this->con->setTimeout(timeoutMS);
     }
 
 }

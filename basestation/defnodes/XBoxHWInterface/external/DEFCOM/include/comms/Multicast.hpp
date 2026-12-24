@@ -37,6 +37,8 @@ public:
     unsigned char* getdat();
     ~udpget();
 
+    void setTimeout(int ms);
+
     //Deprecated
     void join_multicast_all_interfaces(const std::string& group_ip);
 

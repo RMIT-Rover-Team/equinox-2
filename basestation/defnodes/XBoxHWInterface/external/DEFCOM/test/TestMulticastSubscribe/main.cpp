@@ -1,5 +1,6 @@
 #include <iostream>
 #include "ChannelMulticast.hpp"
+#include "DefComExceptions.hpp"
 #include <map>
 #include <iomanip>
 #include <thread>
@@ -24,8 +25,13 @@ int main(int argc, char** argv) {
     MulticastSubscriber myCast("basicTest.defcom");
 
     while (true){
-        MessageStructure myMessage = myCast.subscribe();
-        std::cout << "Received " << myMessage.getInt("One") << " " << myMessage.getFloat("Two") << std::endl;
+        try {
+            MessageStructure myMessage = myCast.subscribe();
+            std::cout << "Received " << myMessage.getInt("One") << " " << myMessage.getFloat("Two") << std::endl;
+        }
+        catch (const TimeoutException& e){
+            std::cout << "No Message: " << e.what() << "\n";
+        }
     }
     return 0;
 }

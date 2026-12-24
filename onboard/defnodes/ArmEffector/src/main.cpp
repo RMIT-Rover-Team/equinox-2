@@ -2,6 +2,7 @@
 
 //Include your channel type(s)
 #include <ChannelLossycast.hpp> 
+#include <DefComExceptions.hpp>
 //#include <ChannelMulticast.hpp>
 //#include <ChannelTransactional.hpp>
 
@@ -29,15 +30,22 @@ int main(int argc, char *argv[]) {
     EndEffector end_effector(can_master);
 
     // Set up the DEFCOM Receiver
-    LossyCastSubscriber connection("COMFILES/EndEffector.defcom");
+    LossyCastSubscriber connection("COMFILES/EndEffector.defcom", 500);
 
     while (true){
         // Get a message
-        MessageStructure newmsg = connection.subscribe();
+        try {
+            MessageStructure newmsg = connection.subscribe();
 
-        // Forward the data
-        end_effector.set_grip_velocity(newmsg.getInt("GripVelocity"));
-        end_effector.set_poke_velocity(newmsg.getInt("PokePosition"));
+            // Forward the data
+            end_effector.set_grip_velocity(newmsg.getInt("GripVelocity"));
+            end_effector.set_poke_velocity(newmsg.getInt("PokePosition"));
+        }
+        catch (const TimeoutException&){
+            std::cout << "Grip Connection Timeout!" << std::endl;
+            end_effector.set_grip_velocity(0);
+            end_effector.set_poke_velocity(0);
+        }
     }
 
 

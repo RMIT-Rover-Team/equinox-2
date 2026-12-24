@@ -144,7 +144,7 @@ void TXServerChannel::start(){
 
 
 // Client Stuff
-TXClientChannel::TXClientChannel(std::string defComFile){
+TXClientChannel::TXClientChannel(std::string defComFile, int timeoutMS){
     //Load the comms definitions
     this->definition = loadConfFile(defComFile);
 
@@ -157,6 +157,11 @@ TXClientChannel::TXClientChannel(std::string defComFile){
         this->con = new TCPClientCon(this->definition.ResolvedIP, this->definition.NumericPort);
         this->con->setPriority(this->definition.Priority);
         std::cout << "Connected TCP to " << this->definition.ResolvedIP << ":" << this->definition.NumericPort << std::endl;
+    }
+
+    // Set up receive timeout if applicable
+    if (timeoutMS > 0){
+        this->con->setTimeout(timeoutMS);
     }
 
 }

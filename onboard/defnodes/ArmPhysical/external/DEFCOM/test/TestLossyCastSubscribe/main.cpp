@@ -1,5 +1,6 @@
 #include <iostream>
 #include "ChannelLossycast.hpp"
+#include "DefComExceptions.hpp"
 #include <map>
 #include <iomanip>
 #include <thread>
@@ -21,11 +22,16 @@ void hexDump(uint8_t* buffer, int size){
 int main(int argc, char** argv) {
     cout << "Testing LossyCast Publisher" << endl;
 
-    LossyCastSubscriber myCast("basicTest.defcom");
+    LossyCastSubscriber myCast("basicTest.defcom",1000);
 
     while (true){
-        MessageStructure myMessage = myCast.subscribe();
-        std::cout << "Received " << myMessage.getInt("One") << " " << myMessage.getFloat("Two") << std::endl;
+        try {
+            MessageStructure myMessage = myCast.subscribe();
+            std::cout << "Received " << myMessage.getInt("One") << " " << myMessage.getFloat("Two") << std::endl;
+        }
+        catch (const TimeoutException& e){
+            std::cout << "No Message: " << e.what() << "\n";
+        }
     }
     return 0;
 }
