@@ -11,7 +11,7 @@
 using std::cout;
 using std::endl;
 
-#define DriveMSGTimeoutMS 300
+#define DriveMSGTimeoutMS 800
 
 class DriveNode {
     private:

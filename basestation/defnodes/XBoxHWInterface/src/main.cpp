@@ -17,7 +17,7 @@ void sigint_handler(int)
 }
 
 // Stick Drift Reject Value
-const double stickDriftReject = 0.05;
+const double stickDriftReject = 0.1;
 
 double filterDrift(double value){
     if (fabs(value) < stickDriftReject){

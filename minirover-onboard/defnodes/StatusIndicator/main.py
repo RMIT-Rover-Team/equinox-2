@@ -13,7 +13,7 @@ import adafruit_dotstar as dotstar
 class statusLampHandler:
     def __init__(self):
         # Init a DEFCOM Channel
-        self.channel = ChannelLossyCast.LossyCastSubscriber("COMFILES/MiniStatusIndicator.defcom", 1000)
+        self.channel = ChannelLossyCast.LossyCastSubscriber("COMFILES/MiniStatusIndicator.defcom", 1500)
         
         self.pixels = dotstar.DotStar(board.D25, board.D7, 10, brightness=0.8, auto_write=True)
         self.pixels.fill((255, 255, 255)) # SAFE
